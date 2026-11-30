@@ -10,6 +10,7 @@
   --color-line: #ded6c4;
   --color-muted: #6e675c;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-gochi), cursive;
   --font-mono: var(--font-dmmono), monospace;
 }

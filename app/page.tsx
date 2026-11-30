@@ -69,10 +69,22 @@ const jsonLd = {
   ],
 };
 
+/* Gradasi kertas foto: hangat dan hijau lembut, tanpa warna menyala */
 const FRAMES = [
-  { bg: 'linear-gradient(155deg, #dbe0d0, #a7b8a0)' },
-  { bg: 'linear-gradient(155deg, #ded5c1, #b3a68d)' },
+  'linear-gradient(165deg, #e8dfca, #c3b494)',
+  'linear-gradient(165deg, #dbe0cf, #9fb098)',
+  'linear-gradient(165deg, #e5dccb, #b9a98c)',
 ];
+
+function Sprockets() {
+  return (
+    <div className="flex w-[9px] shrink-0 flex-col justify-between py-0.5" aria-hidden="true">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <span key={i} className="h-[7px] w-[9px] rounded-[1px] bg-paper/80" />
+      ))}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
@@ -82,25 +94,25 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="sticky top-0 z-40 border-b-[1.5px] border-ink bg-paper">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-[2px]">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label="Fotoyuk, beranda">
-            <span className="inline-block -rotate-2 bg-ink px-2 py-0.5 text-[15px] font-black text-paper">
-              F.
+          <Link href="/" className="flex items-center gap-2.5" aria-label="Fotoyuk, beranda">
+            <span className="grid h-7 w-7 place-items-center bg-ink font-display text-[14px] font-bold text-paper">
+              F
             </span>
-            <span className="text-[18px] font-extrabold tracking-tight">Fotoyuk</span>
+            <span className="font-display text-[17px] font-bold tracking-tight">Fotoyuk</span>
           </Link>
           <nav
-            className="hidden items-center gap-7 text-[13px] font-medium text-muted sm:flex"
+            className="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted sm:flex"
             aria-label="Navigasi utama"
           >
-            <a href="#mode" className="transition-colors hover:text-accent">Mode</a>
-            <a href="#ukuran" className="transition-colors hover:text-accent">Ukuran</a>
-            <a href="#faq" className="transition-colors hover:text-accent">FAQ</a>
+            <a href="#mode" className="transition-colors hover:text-ink">Mode</a>
+            <a href="#ukuran" className="transition-colors hover:text-ink">Ukuran</a>
+            <a href="#faq" className="transition-colors hover:text-ink">FAQ</a>
           </nav>
           <Link
             href="/studio?mode=solo"
-            className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-4 py-2 text-[13px] font-bold text-white shadow-[3px_3px_0_#2a251f] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#2a251f]"
+            className="inline-block bg-accent px-4 py-2 text-[13px] font-semibold text-white shadow-[3px_3px_0_#2a251f] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#2a251f]"
           >
             Mulai foto
           </Link>
@@ -109,127 +121,137 @@ export default function LandingPage() {
 
       <main className="mx-auto max-w-5xl px-5 sm:px-8">
         {/* Hero */}
-        <section className="grid items-center gap-14 pb-20 pt-14 lg:grid-cols-[1fr_400px] lg:pt-20">
+        <section className="grid items-center gap-16 pb-20 pt-12 lg:grid-cols-[1fr_290px] lg:gap-20 lg:pt-16">
           <div>
-            <span
-              className="fade-up inline-block -rotate-2 rounded-full border-[1.5px] border-ink bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em]"
+            <p
+              className="fade-up flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted"
               style={{ animationDelay: '0ms' }}
             >
-              Gratis · tanpa akun
-            </span>
+              <span className="h-px w-7 bg-ink/30" aria-hidden="true" />
+              Photobooth · foto instan
+            </p>
+
             <h1
-              className="fade-up mt-7 max-w-xl text-[42px] font-black leading-[1.04] tracking-[-0.04em] sm:text-[60px]"
-              style={{ animationDelay: '90ms' }}
+              className="fade-up mt-6 max-w-[15ch] font-display text-[46px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[68px]"
+              style={{ animationDelay: '80ms' }}
             >
               Fotonya seru,{' '}
-              <span className="inline-block -rotate-1 bg-sage px-1 text-ink">hasilnya</span> rapi.
+              <span className="relative inline-block">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-[-3px] bottom-[6px] top-[46%] -rotate-[0.6deg] bg-sage/70"
+                />
+                <span className="relative">hasilnya</span>
+              </span>{' '}
+              rapi.
             </h1>
+
             <p
-              className="fade-up mt-6 max-w-md text-[16px] leading-relaxed text-muted"
-              style={{ animationDelay: '180ms' }}
+              className="fade-up mt-7 max-w-[46ch] text-[15.5px] leading-[1.65] text-muted"
+              style={{ animationDelay: '160ms' }}
             >
               Photobooth online di browser. Foto solo jadi kertas 2R atau 4R, atau berdua lewat satu
-              kode room. Tanpa akun, tanpa watermark.
+              kode room.
             </p>
+
             <div
-              className="fade-up mt-9 flex flex-wrap items-center gap-x-6 gap-y-4"
-              style={{ animationDelay: '270ms' }}
+              className="fade-up mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+              style={{ animationDelay: '240ms' }}
             >
               <Link
                 href="/studio?mode=solo"
-                className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-7 py-4 text-[15px] font-bold text-white shadow-[5px_5px_0_#2a251f] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2a251f]"
+                className="inline-block bg-accent px-6 py-3.5 text-[14.5px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f]"
               >
                 Mulai foto
               </Link>
               <Link
                 href="/studio?mode=duo"
-                className="text-[14px] font-semibold underline decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-[3px]"
+                className="text-[14px] font-medium underline decoration-1 underline-offset-[5px] transition-colors hover:text-accent"
               >
-                atau ajak berdua →
+                atau ajak berdua
               </Link>
             </div>
+
+            <p
+              className="fade-up mt-10 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted"
+              style={{ animationDelay: '320ms' }}
+            >
+              Gratis · tanpa akun · tanpa watermark
+            </p>
           </div>
 
-          {/* Strip hasil cetak */}
-          <div className="fade-up relative pb-14 pt-6" style={{ animationDelay: '200ms' }}>
+          {/* Strip hasil cetak, lengkap dengan perforasi film */}
+          <div className="fade-up relative flex justify-center lg:justify-end" style={{ animationDelay: '200ms' }}>
             <span
               aria-hidden="true"
-              className="font-hand absolute -right-2 top-0 rotate-[8deg] text-[19px] text-ink"
+              className="font-hand absolute -top-7 left-0 rotate-[-4deg] text-[18px] text-ink/80 lg:left-[-14px]"
             >
-              2 detik jadi →
+              langsung jadi
             </span>
-            <div className="relative mx-auto w-[270px] rotate-[2.5deg] rounded-[3px] border border-line bg-white p-3.5 shadow-[0_24px_50px_-24px_rgba(42,37,31,0.42)] transition-transform duration-500 hover:rotate-0">
-              <span
-                aria-hidden="true"
-                className="absolute -top-4 left-1/2 h-8 w-[110px] -translate-x-1/2 -rotate-3 bg-[rgba(192,138,94,0.45)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-3.5 -right-8 h-8 w-[90px] rotate-45 bg-[rgba(192,138,94,0.45)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
-              />
-              <div className="space-y-2.5" aria-hidden="true">
-                {FRAMES.map((frame, i) => (
-                  <div
-                    key={i}
-                    className={`foto-sweep aspect-[4/3] rounded-[2px] ${i === 1 ? '[&::after]:[animation-delay:2s]' : ''}`}
-                    style={{ background: frame.bg }}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 flex items-end justify-between border-t border-line pt-2.5">
-                <span className="font-mono text-[10px] font-medium tracking-[0.18em]">FOTOYUK</span>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-muted">2 POSE · 2R</span>
+            <div className="w-[228px] rotate-[2deg] bg-ink p-2.5 shadow-[0_30px_55px_-30px_rgba(42,37,31,0.6)] transition-transform duration-500 hover:rotate-0">
+              <div className="flex gap-2">
+                <Sprockets />
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center justify-between pb-0.5 font-mono text-[8px] uppercase tracking-[0.24em] text-paper/60">
+                    <span>Fotoyuk</span>
+                    <span>400</span>
+                  </div>
+                  {FRAMES.map((bg, i) => (
+                    <div
+                      key={i}
+                      className={`foto-sweep aspect-[4/3] ${i === 1 ? '[&::after]:[animation-delay:2s]' : ''} ${i === 2 ? '[&::after]:[animation-delay:4s]' : ''}`}
+                      style={{ background: bg }}
+                    />
+                  ))}
+                  <div className="flex items-center justify-between pt-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-paper/60">
+                    <span>2 pose</span>
+                    <span>2R</span>
+                  </div>
+                </div>
+                <Sprockets />
               </div>
             </div>
           </div>
         </section>
 
-        <hr className="border-t border-dashed border-line" aria-hidden="true" />
+        <hr className="border-t border-line" aria-hidden="true" />
 
         {/* Mode */}
         <section id="mode" className="scroll-mt-20 py-16">
           <Reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Mode</p>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-tight sm:text-[34px]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Mode</p>
+            <h2 className="mt-3 font-display text-[30px] font-bold tracking-[-0.02em] sm:text-[36px]">
               Sendiri atau berdua?
             </h2>
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            <Reveal delay={0}>
-              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2a251f] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#c8442c]">
-                <h3 className="flex items-center gap-3 text-[20px] font-extrabold">
-                  <span className="rounded-[2px] bg-ink px-2 py-0.5 font-mono text-[11px] font-medium text-paper">
-                    01
-                  </span>
-                  Solo
-                </h3>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">
+          <div className="mt-9 grid gap-px border border-ink/15 bg-ink/15 sm:grid-cols-2">
+            <Reveal className="bg-paper">
+              <article className="h-full bg-paper p-7 transition-colors hover:bg-white">
+                <span className="font-mono text-[11px] tracking-[0.2em] text-muted">01</span>
+                <h3 className="mt-3 font-display text-[21px] font-bold tracking-tight">Solo</h3>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
                   2 atau 4 pose, hasil kertas 2R atau 4R. Foto, atur, unduh, selesai.
                 </p>
                 <Link
                   href="/studio?mode=solo"
-                  className="mt-5 inline-block text-[14px] font-bold underline decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-[3px]"
+                  className="mt-6 inline-block text-[14px] font-semibold underline decoration-1 underline-offset-[5px] transition-colors hover:text-accent"
                 >
-                  Mulai foto sendiri →
+                  Mulai foto sendiri
                 </Link>
               </article>
             </Reveal>
-            <Reveal delay={120}>
-              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2a251f] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#c8442c]">
-                <h3 className="flex items-center gap-3 text-[20px] font-extrabold">
-                  <span className="rounded-[2px] bg-ink px-2 py-0.5 font-mono text-[11px] font-medium text-paper">
-                    02
-                  </span>
-                  Berdua
-                </h3>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">
+            <Reveal className="bg-paper" delay={100}>
+              <article className="h-full bg-paper p-7 transition-colors hover:bg-white">
+                <span className="font-mono text-[11px] tracking-[0.2em] text-muted">02</span>
+                <h3 className="mt-3 font-display text-[21px] font-bold tracking-tight">Berdua</h3>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
                   Dua kamera, satu kode room. Hasilnya strip yang sama di dua layar.
                 </p>
                 <Link
                   href="/studio?mode=duo"
-                  className="mt-5 inline-block text-[14px] font-bold underline decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-[3px]"
+                  className="mt-6 inline-block text-[14px] font-semibold underline decoration-1 underline-offset-[5px] transition-colors hover:text-accent"
                 >
-                  Buat kode room →
+                  Buat kode room
                 </Link>
               </article>
             </Reveal>
@@ -237,52 +259,52 @@ export default function LandingPage() {
         </section>
 
         {/* Ukuran cetak */}
-        <section id="ukuran" className="scroll-mt-20 border-t border-dashed border-line py-16">
+        <section id="ukuran" className="scroll-mt-20 border-t border-line py-16">
           <Reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Ukuran cetak</p>
-            <h2 className="mt-3 text-[28px] font-extrabold tracking-tight sm:text-[34px]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Ukuran cetak</p>
+            <h2 className="mt-3 font-display text-[30px] font-bold tracking-[-0.02em] sm:text-[36px]">
               Kertasnya pilih sendiri.
             </h2>
           </Reveal>
           <Reveal delay={100}>
-            <div className="mt-10 flex flex-wrap items-end gap-x-14 gap-y-10">
+            <div className="mt-11 flex flex-wrap items-end gap-x-16 gap-y-11">
               <div>
-                <div className="flex h-[104px] w-[76px] flex-col gap-[5px] rounded-[2px] border-2 border-ink bg-white p-1.5 transition-transform hover:-translate-y-1 hover:-rotate-2">
-                  <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#d8e3df,#a9c2bd)]" />
-                  <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#cfdcd6,#93aca6)]" />
+                <div className="flex h-[106px] w-[78px] flex-col gap-[5px] border border-ink/30 bg-white p-[6px] transition-transform duration-300 hover:-translate-y-1">
+                  <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
+                  <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
                 </div>
-                <h3 className="mt-4 text-[15px] font-extrabold">2R</h3>
-                <span className="mt-1 block font-mono text-[10.5px] tracking-[0.1em] text-muted">
-                  2 POSE · 750×1050
+                <h3 className="mt-4 font-display text-[15px] font-bold">2R</h3>
+                <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  2 pose · 750×1050
                 </span>
               </div>
               <div>
-                <div className="flex h-[86px] w-[128px] flex-row gap-[5px] rounded-[2px] border-2 border-ink bg-white p-1.5 transition-transform hover:-translate-y-1 hover:rotate-2">
-                  <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#d8e3df,#a9c2bd)]" />
-                  <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#cfdcd6,#93aca6)]" />
+                <div className="flex h-[88px] w-[132px] gap-[5px] border border-ink/30 bg-white p-[6px] transition-transform duration-300 hover:-translate-y-1">
+                  <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
+                  <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
                 </div>
-                <h3 className="mt-4 text-[15px] font-extrabold">4R</h3>
-                <span className="mt-1 block font-mono text-[10.5px] tracking-[0.1em] text-muted">
-                  4 POSE · 1125×750
+                <h3 className="mt-4 font-display text-[15px] font-bold">4R</h3>
+                <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  4 pose · 1125×750
                 </span>
               </div>
               <div>
-                <div className="flex h-[104px] w-[76px] flex-row gap-[5px] rounded-[2px] border-2 border-ink bg-white p-1.5 transition-transform hover:-translate-y-1 hover:-rotate-2">
+                <div className="flex h-[106px] w-[78px] gap-[5px] border border-ink/30 bg-white p-[6px] transition-transform duration-300 hover:-translate-y-1">
                   <div className="flex flex-1 flex-col gap-[5px]">
-                    <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#d8e3df,#a9c2bd)]" />
-                    <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#cfdcd6,#93aca6)]" />
+                    <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
+                    <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
                   </div>
                   <div className="flex flex-1 flex-col gap-[5px]">
-                    <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#cfdcd6,#93aca6)]" />
-                    <div className="flex-1 rounded-[1px] bg-[linear-gradient(155deg,#d8e3df,#a9c2bd)]" />
+                    <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
+                    <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
                   </div>
                 </div>
-                <h3 className="mt-4 text-[15px] font-extrabold">Strip</h3>
-                <span className="mt-1 block font-mono text-[10.5px] tracking-[0.1em] text-muted">
-                  BERDUA · 750×1050
+                <h3 className="mt-4 font-display text-[15px] font-bold">Strip</h3>
+                <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  Berdua · 750×1050
                 </span>
               </div>
-              <p className="max-w-[200px] pb-1 text-[13px] leading-relaxed text-muted">
+              <p className="max-w-[210px] pb-1 text-[13px] leading-relaxed text-muted">
                 Semua diunduh sebagai PNG, siap cetak atau langsung dikirim ke chat.
               </p>
             </div>
@@ -290,28 +312,30 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t border-dashed border-line py-16">
+        <section id="faq" className="scroll-mt-20 border-t border-line py-16">
           <div className="max-w-2xl">
             <Reveal>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">FAQ</p>
-              <h2 className="mt-3 text-[28px] font-extrabold tracking-tight sm:text-[34px]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">FAQ</p>
+              <h2 className="mt-3 font-display text-[30px] font-bold tracking-[-0.02em] sm:text-[36px]">
                 Sering ditanya.
               </h2>
             </Reveal>
             <Reveal delay={100}>
-              <div className="mt-7">
+              <div className="mt-8">
                 {faqs.map((item) => (
                   <details key={item.q} className="group border-b border-line py-4 first:border-t">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[14.5px] font-bold transition-colors marker:hidden hover:text-accent">
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[14.5px] font-semibold transition-colors marker:hidden hover:text-accent">
                       {item.q}
                       <span
-                        className="mt-0.5 text-muted transition-transform duration-200 group-open:rotate-45"
+                        className="mt-0.5 font-mono text-[15px] text-muted transition-transform duration-200 group-open:rotate-45"
                         aria-hidden="true"
                       >
                         +
                       </span>
                     </summary>
-                    <p className="mt-2.5 pr-8 text-[13.5px] leading-relaxed text-muted">{item.a}</p>
+                    <p className="mt-2.5 max-w-[62ch] pr-8 text-[13.5px] leading-relaxed text-muted">
+                      {item.a}
+                    </p>
                   </details>
                 ))}
               </div>
@@ -320,28 +344,32 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t-[1.5px] border-ink">
-        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-8">
           <div>
-            <span className="font-hand text-[21px]">Fotoyuk — photobooth online</span>
-            <p className="mt-1.5 text-[12.5px] text-muted">
+            <span className="font-hand text-[20px]">Fotoyuk — photobooth online</span>
+            <p className="mt-2 text-[12.5px] text-muted">
               Gratis selamanya. Kalau hasil fotonya berguna,{' '}
               <a
                 href={SAWERIA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-ink underline decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-[3px]"
+                className="font-medium text-ink underline decoration-1 underline-offset-[5px] transition-colors hover:text-accent"
               >
-                traktir kopi →
+                traktir kopi
               </a>
+              .
             </p>
           </div>
-          <nav className="flex gap-6 text-[13px] font-medium text-muted" aria-label="Navigasi footer">
-            <a href="#mode" className="transition-colors hover:text-accent">Mode</a>
-            <a href="#ukuran" className="transition-colors hover:text-accent">Ukuran</a>
-            <a href="#faq" className="transition-colors hover:text-accent">FAQ</a>
-            <Link href="/studio" className="transition-colors hover:text-accent">Studio</Link>
-            <Link href="/privasi" className="transition-colors hover:text-accent">Privasi</Link>
+          <nav
+            className="flex flex-wrap gap-6 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted"
+            aria-label="Navigasi footer"
+          >
+            <a href="#mode" className="transition-colors hover:text-ink">Mode</a>
+            <a href="#ukuran" className="transition-colors hover:text-ink">Ukuran</a>
+            <a href="#faq" className="transition-colors hover:text-ink">FAQ</a>
+            <Link href="/studio" className="transition-colors hover:text-ink">Studio</Link>
+            <Link href="/privasi" className="transition-colors hover:text-ink">Privasi</Link>
           </nav>
         </div>
       </footer>

@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Inter, Gochi_Hand, DM_Mono } from 'next/font/google';
+import { Archivo, Inter, Gochi_Hand, DM_Mono } from 'next/font/google';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  variable: '--font-archivo',
+  display: 'swap',
+});
 
 const inter = Inter({
   subsets: ['latin'],
@@ -77,7 +83,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${gochi.variable} ${dmMono.variable}`}>
+    <html
+      lang="id"
+      className={`${archivo.variable} ${inter.variable} ${gochi.variable} ${dmMono.variable}`}
+    >
       <body suppressHydrationWarning>
         {children}
         <Analytics />

@@ -6,12 +6,12 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Privasi',
   description:
-    'Bagaimana Photoyook memperlakukan foto dan data Anda: mode solo diproses di browser, mode berdua dikirim sementara ke server, tanpa akun dan tanpa pelacak iklan.',
+    'Bagaimana Fotoyuk memperlakukan foto dan data Anda: mode solo diproses di browser, mode berdua dikirim sementara ke server, tanpa akun dan tanpa pelacak iklan.',
   alternates: { canonical: '/privasi' },
   openGraph: {
     type: 'article',
     url: `${SITE_URL}/privasi`,
-    title: 'Privasi · Photoyook',
+    title: 'Privasi · Fotoyuk',
     description:
       'Foto mode solo tidak pernah dikirim ke server. Foto mode berdua hanya singgah di server agar dua kamera bisa digabung.',
   },
@@ -33,11 +33,11 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-white text-zinc-900">
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label="Photoyook, beranda">
+          <Link href="/" className="flex items-center gap-2" aria-label="Fotoyuk, beranda">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
               <Camera className="h-4 w-4" />
             </span>
-            <span className="text-[17px] font-bold tracking-tight">Photoyook</span>
+            <span className="text-[17px] font-bold tracking-tight">Fotoyuk</span>
           </Link>
           <Link
             href="/"
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           Foto Anda, sejauh mana kami menyentuhnya.
         </h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-600">
-          Photoyook tidak meminta akun dan tidak memasang iklan. Bagian ini menjelaskan data apa yang
+          Fotoyuk tidak meminta akun dan tidak memasang iklan. Bagian ini menjelaskan data apa yang
           benar-benar berpindah, ke mana, dan berapa lama tinggal.
         </p>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
           <Section title="Yang tidak kami kumpulkan">
             <p>
               Tidak ada akun, kata sandi, nomor telepon, atau alamat surel yang diminta untuk memakai
-              Photoyook. Tidak ada cookie iklan, tidak ada pixel pelacak dari jaringan pengiklan, dan
+              Fotoyuk. Tidak ada cookie iklan, tidak ada pixel pelacak dari jaringan pengiklan, dan
               tidak ada penjualan data ke pihak lain.
             </p>
           </Section>
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
       <footer className="border-t border-zinc-200 bg-zinc-50">
         <div className="mx-auto flex max-w-3xl flex-col gap-3 px-5 py-7 text-[11.5px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>
-            <span className="font-bold text-zinc-900">Photoyook</span> — photobooth online gratis.
+            <span className="font-bold text-zinc-900">Fotoyuk</span> — photobooth online gratis.
           </span>
           <nav className="flex gap-5" aria-label="Navigasi footer">
             <Link href="/" className="hover:text-zinc-900">Beranda</Link>

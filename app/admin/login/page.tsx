@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
             <Camera className="h-4 w-4" />
           </span>
-          <span className="text-[17px] font-bold tracking-tight text-zinc-900">Photoyook</span>
+          <span className="text-[17px] font-bold tracking-tight text-zinc-900">Fotoyuk</span>
           <span className="ml-auto font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
             Admin
           </span>

@@ -280,7 +280,7 @@ export const STICKER_LIBRARY: StickerItem[] = [
     `)
   },
 
-  // NEW WAVE — drawn for Photoyook in the same house palette
+  // NEW WAVE — drawn for Fotoyuk in the same house palette
   {
     id: 'cute-bow-ribbon',
     name: 'Pita Merah',

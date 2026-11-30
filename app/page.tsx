@@ -9,13 +9,13 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Photobooth Online Gratis — Foto Solo atau Berdua',
   description:
-    'Photoyook adalah photobooth online gratis di browser. Foto solo jadi kertas 2R atau 4R, atau photo booth berdua lewat kode room. Langsung unduh, tanpa akun.',
+    'Fotoyuk adalah photobooth online gratis di browser. Foto solo jadi kertas 2R atau 4R, atau photo booth berdua lewat kode room. Langsung unduh, tanpa akun.',
   alternates: { canonical: '/' },
 };
 
 const faqs = [
   {
-    q: 'Apakah Photoyook gratis?',
+    q: 'Apakah Fotoyuk gratis?',
     a: 'Ya. Semua mode, template, dan unduhan gratis, tanpa akun, tanpa watermark.',
   },
   {
@@ -48,7 +48,7 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'WebApplication',
-      name: 'Photoyook',
+      name: 'Fotoyuk',
       url: SITE_URL,
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'Web browser',
@@ -67,7 +67,7 @@ const jsonLd = {
     },
     {
       '@type': 'WebSite',
-      name: 'Photoyook',
+      name: 'Fotoyuk',
       url: SITE_URL,
       inLanguage: 'id-ID',
     },
@@ -92,11 +92,11 @@ export default function LandingPage() {
 
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label="Photoyook, beranda">
+          <Link href="/" className="flex items-center gap-2" aria-label="Fotoyuk, beranda">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
               <Camera className="h-4 w-4" />
             </span>
-            <span className="text-[17px] font-bold tracking-tight">Photoyook</span>
+            <span className="text-[17px] font-bold tracking-tight">Fotoyuk</span>
           </Link>
           <nav className="hidden items-center gap-6 text-[13px] font-medium text-zinc-600 sm:flex" aria-label="Navigasi utama">
             <a href="#ukuran" className="hover:text-zinc-900">Ukuran cetak</a>
@@ -177,7 +177,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mt-3 flex items-end justify-between border-t border-zinc-200 pt-2">
                   <div>
-                    <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-900">PHOTOYOOK</p>
+                    <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-900">FOTOYOOK</p>
                     <p className="font-mono text-[8px] tracking-[0.16em] text-zinc-400">2 POSE</p>
                   </div>
                   <span className="font-mono text-[9px] font-bold tracking-[0.16em] text-zinc-500">2R</span>
@@ -357,7 +357,7 @@ export default function LandingPage() {
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-zinc-900 text-white">
               <Camera className="h-3 w-3" />
             </span>
-            <span className="font-bold text-zinc-900">Photoyook</span>
+            <span className="font-bold text-zinc-900">Fotoyuk</span>
             <span>Photobooth online gratis.</span>
           </div>
           <nav className="flex gap-5" aria-label="Navigasi footer">

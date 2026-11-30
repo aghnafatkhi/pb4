@@ -339,7 +339,7 @@ export default function PhotoboothRoom({
              }).replace(/\//g, '.');
          })();
          const showDate = currentRoom.showFooterDate !== false;
-         const footerTitle = ((currentRoom.footerName || '').trim() || customMatch?.name || 'PHOTOYOOK').toUpperCase();
+         const footerTitle = ((currentRoom.footerName || '').trim() || customMatch?.name || 'FOTOYOOK').toUpperCase();
 
          if (customMatch && themeImgs[0]) {
              const iconWidth = 70;
@@ -572,7 +572,7 @@ export default function PhotoboothRoom({
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.toDataURL('image/png');
     const link = document.createElement('a');
-    link.download = `photoyook-${roomCode}-${Date.now()}.png`;
+    link.download = `fotoyuk-${roomCode}-${Date.now()}.png`;
     link.href = dataUrl;
     link.click();
     setSupportVisible(true);

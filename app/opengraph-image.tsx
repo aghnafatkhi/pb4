@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Photoyook — photobooth online gratis untuk foto solo atau berdua';
+export const alt = 'Fotoyuk — photobooth online gratis untuk foto solo atau berdua';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -37,7 +37,7 @@ export default function OpengraphImage() {
               F
             </div>
             <div style={{ fontSize: 34, fontWeight: 700, color: '#09090b', letterSpacing: -1 }}>
-              Photoyook
+              Fotoyuk
             </div>
             <div
               style={{
@@ -113,7 +113,7 @@ export default function OpengraphImage() {
           >
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 4, color: '#09090b' }}>
-                PHOTOYOOK
+                FOTOYOOK
               </div>
               <div style={{ fontSize: 11, letterSpacing: 2, color: '#a1a1aa' }}>SOLO · BERDUA</div>
             </div>

@@ -163,7 +163,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
         year: 'numeric',
       }).replace(/\//g, '.');
     })();
-    const footerTitle = (footerName.trim() || preset?.name || 'PHOTOYOOK').toUpperCase();
+    const footerTitle = (footerName.trim() || preset?.name || 'FOTOYOOK').toUpperCase();
 
     const titleY = canvas.height - Math.round(paper.footer * 0.56);
     const subY = canvas.height - Math.round(paper.footer * 0.2);
@@ -177,7 +177,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.fillStyle = subColor;
     ctx.font = '500 12px monospace';
     ctx.fillText(
-      showFooterDate ? `${dateStr} • PHOTOYOOK` : 'PHOTOYOOK',
+      showFooterDate ? `${dateStr} • FOTOYOOK` : 'FOTOYOOK',
       canvas.width / 2,
       subY
     );
@@ -292,7 +292,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
   const downloadPhoto = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = `photoyook-solo-${paper.id.toLowerCase()}-${Date.now()}.png`;
+    link.download = `fotoyuk-solo-${paper.id.toLowerCase()}-${Date.now()}.png`;
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
     setSupportVisible(true);
@@ -310,7 +310,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-sm font-bold text-zinc-900 leading-none">Photoyook Solo</div>
+            <div className="text-sm font-bold text-zinc-900 leading-none">Fotoyuk Solo</div>
             <div className="text-[11px] text-zinc-500 mt-1">{paper.id} · {frames} pose · {userName}</div>
           </div>
         </div>

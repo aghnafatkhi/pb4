@@ -7,8 +7,8 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Photoyook — Photobooth Online Gratis, Foto Solo atau Berdua',
-    template: '%s · Photoyook',
+    default: 'Fotoyuk — Photobooth Online Gratis, Foto Solo atau Berdua',
+    template: '%s · Fotoyuk',
   },
   description:
     'Photobooth online gratis langsung di browser. Foto solo tanpa koneksi atau photo booth berdua lewat kode room, lengkap dengan template, filter, dan hasil photo strip siap unduh.',
@@ -23,21 +23,21 @@ export const metadata: Metadata = {
     'photobooth solo',
     'photobooth berdua',
     'photo booth virtual',
-    'photoyook',
+    'fotoyuk',
   ],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     url: SITE_URL,
-    siteName: 'Photoyook',
+    siteName: 'Fotoyuk',
     locale: 'id_ID',
-    title: 'Photoyook — Photobooth Online Gratis',
+    title: 'Fotoyuk — Photobooth Online Gratis',
     description:
       'Bikin photo strip di browser: foto solo sendiri atau berdua lewat kode room. Template siap pakai, filter, unduh PNG. Gratis, tanpa akun.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Photoyook — Photobooth Online Gratis',
+    title: 'Fotoyuk — Photobooth Online Gratis',
     description:
       'Photobooth online gratis di browser. Foto solo atau berdua, pilih template, unduh photo strip.',
   },

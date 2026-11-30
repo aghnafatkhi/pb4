@@ -752,7 +752,7 @@ export default function AdminPage() {
           <Link
             href="/"
             className="p-2 hover:bg-zinc-100 rounded-xl transition-colors text-zinc-700 hover:text-zinc-900 shrink-0"
-            title="Kembali ke Photoyook"
+            title="Kembali ke Fotoyuk"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>

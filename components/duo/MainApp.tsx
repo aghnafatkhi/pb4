@@ -21,14 +21,14 @@ import { getLocalUid, getLocalName, timestampToMillis, playNotificationSound, RO
 import { Check, Copy, Pencil, Trash2, X } from 'lucide-react';
 
 const SOLO_PAPERS = [
-  { id: '2-frames' as const, label: '2R', note: '2 pose', height: 62, width: 44 },
-  { id: '4-frames' as const, label: '4R', note: '4 pose', height: 44, width: 62 },
+  { id: '2-frames' as const, label: '2 tag', note: 'vertikal', height: 62, width: 44 },
+  { id: '4-frames' as const, label: '4 tag', note: 'grid 2×2', height: 44, width: 62 },
 ];
 
 const DUO_LAYOUTS = [
-  { id: '2-frames' as const, label: '2 pose' },
-  { id: '3-frames' as const, label: '3 pose' },
-  { id: '4-frames' as const, label: '4 pose' },
+  { id: '2-frames' as const, label: '2 tag' },
+  { id: '3-frames' as const, label: '3 tag' },
+  { id: '4-frames' as const, label: '4 tag' },
 ];
 
 export default function MainApp({ user }: { user: { uid: string } }) {
@@ -788,14 +788,14 @@ export default function MainApp({ user }: { user: { uid: string } }) {
               activeTab === 'friends' ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            Teman{friends.length > 0 ? ` · ${friends.length}` : ''}
+            Friend list{friends.length > 0 ? ` · ${friends.length}` : ''}
           </button>
         </nav>
 
         {activeTab === 'booth' ? (
           <div>
             <h1 className="mt-6 font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">
-              Mau foto sendiri atau berdua?
+              Solo atau duo?
             </h1>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
@@ -814,7 +814,6 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                   </span>
                 </span>
                 <span className="mt-2 block font-display text-[15px] font-bold">Solo</span>
-                <span className="mt-0.5 block text-[11.5px] text-muted">Kertas 2R atau 4R</span>
               </button>
 
               <button
@@ -845,14 +844,13 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                     </span>
                   </span>
                 </span>
-                <span className="mt-2 block font-display text-[15px] font-bold">Berdua</span>
-                <span className="mt-0.5 block text-[11.5px] text-muted">Dua kamera, satu kode</span>
+                <span className="mt-2 block font-display text-[15px] font-bold">Duo</span>
               </button>
             </div>
 
             {boothMode === 'solo' ? (
               <div className="mt-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Ukuran kertas</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Format</p>
                 <div className="mt-3 flex items-end gap-3">
                   {SOLO_PAPERS.map((paper) => {
                     const active = selectedLayout === paper.id;
@@ -892,7 +890,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
               </div>
             ) : (
               <div className="mt-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Jumlah pose</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Jumlah tag</p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {DUO_LAYOUTS.map((layout) => {
                     const active = selectedLayout === layout.id;
@@ -1001,10 +999,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
           </div>
         ) : (
           <div>
-            <h1 className="mt-6 font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">
-              Teman
-            </h1>
-            <p className="mt-1.5 text-[12.5px] text-muted">
+            <p className="mt-6 text-[12.5px] text-muted">
               Kirim link profilmu, atau tempel link dari teman.
             </p>
 

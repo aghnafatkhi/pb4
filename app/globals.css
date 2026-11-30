@@ -2,26 +2,56 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --color-paper: #fbfbf9;
-  --color-ink: #141414;
+  --color-paper: #efeadd;
+  --color-ink: #2e3440;
+  --color-teal: #5e9ea0;
+  --color-accent: #f04e23;
+  --color-line: #ddd6c6;
   --color-muted: #6f6f6a;
-  --color-line: #e4e4df;
-  --color-highlight: #ffe66d;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-gochi), cursive;
   --font-mono: var(--font-dmmono), monospace;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-paper);
     color: var(--color-ink);
   }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  /* Scrollbar custom */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink) var(--color-paper);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ink);
+    border-radius: 8px;
+    border: 2px solid var(--color-paper);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
 }
 
-/* Kilau pelan di dalam bingkai foto — satu-satunya animasi berulang */
+/* Kilau pelan di dalam bingkai foto */
 @keyframes foto-sweep {
   0%, 55% { transform: translateX(-120%); }
   85%, 100% { transform: translateX(120%); }
@@ -40,4 +70,34 @@
   transform: translateX(-120%);
   animation: foto-sweep 6s ease-in-out infinite;
   pointer-events: none;
+}
+
+/* Muncul saat halaman dibuka (hero) */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fade-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* Muncul saat di-scroll (section) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fade-up { animation: none; opacity: 1; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .foto-sweep::after { animation: none; }
 }

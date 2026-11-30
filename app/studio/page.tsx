@@ -18,7 +18,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-paper text-muted font-mono text-sm">
+      <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-zinc-600 font-mono text-sm">
         Memuat...
       </div>
     );

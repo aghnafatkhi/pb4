@@ -14,7 +14,7 @@ export default function OpengraphImage() {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          background: '#f7f5ef',
+          background: '#fafafa',
           padding: '72px 80px',
         }}
       >
@@ -28,7 +28,7 @@ export default function OpengraphImage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 14,
-                background: '#1c1913',
+                background: '#09090b',
                 color: '#ffffff',
                 fontSize: 28,
                 fontWeight: 700,
@@ -36,19 +36,19 @@ export default function OpengraphImage() {
             >
               F
             </div>
-            <div style={{ fontSize: 34, fontWeight: 700, color: '#1c1913', letterSpacing: -1 }}>
+            <div style={{ fontSize: 34, fontWeight: 700, color: '#09090b', letterSpacing: -1 }}>
               Photoyook
             </div>
             <div
               style={{
                 display: 'flex',
-                border: '1px solid #e3dfd2',
+                border: '1px solid #d4d4d8',
                 borderRadius: 999,
                 padding: '4px 14px',
                 fontSize: 16,
                 fontWeight: 700,
                 letterSpacing: 2,
-                color: '#6f6a5c',
+                color: '#71717a',
               }}
             >
               GRATIS
@@ -62,12 +62,12 @@ export default function OpengraphImage() {
               fontWeight: 700,
               lineHeight: 1.06,
               letterSpacing: -2,
-              color: '#1c1913',
+              color: '#09090b',
             }}
           >
             Photobooth online gratis, langsung dari browser.
           </div>
-          <div style={{ marginTop: 24, fontSize: 26, lineHeight: 1.45, color: '#6f6a5c' }}>
+          <div style={{ marginTop: 24, fontSize: 26, lineHeight: 1.45, color: '#52525b' }}>
             Foto solo tanpa unggah, atau berdua lewat kode room. Template, filter, unduh PNG.
           </div>
         </div>
@@ -78,8 +78,8 @@ export default function OpengraphImage() {
             flexDirection: 'column',
             width: 300,
             background: '#ffffff',
-            border: '1px solid #e3dfd2',
-            borderRadius: 12,
+            border: '1px solid #e4e4e7',
+            borderRadius: 20,
             padding: 14,
             transform: 'rotate(-3deg)',
           }}
@@ -94,7 +94,7 @@ export default function OpengraphImage() {
                       flex: 1,
                       height: 118,
                       borderRadius: 8,
-                      background: 'linear-gradient(180deg, #ddc4a4 0%, #b08a5e 100%)',
+                      background: 'linear-gradient(180deg, #e4e4e7 0%, #f4f4f5 100%)',
                     }}
                   />
                 ))}
@@ -108,16 +108,16 @@ export default function OpengraphImage() {
               alignItems: 'flex-end',
               marginTop: 14,
               paddingTop: 12,
-              borderTop: '1px solid #e3dfd2',
+              borderTop: '1px solid #e4e4e7',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 4, color: '#1c1913' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 4, color: '#09090b' }}>
                 PHOTOYOOK
               </div>
-              <div style={{ fontSize: 11, letterSpacing: 2, color: '#8a8577' }}>SOLO · BERDUA</div>
+              <div style={{ fontSize: 11, letterSpacing: 2, color: '#a1a1aa' }}>SOLO · BERDUA</div>
             </div>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: '#8a8577' }}>750 × 1050</div>
+            <div style={{ fontSize: 11, letterSpacing: 2, color: '#a1a1aa' }}>750 × 1050</div>
           </div>
         </div>
       </div>

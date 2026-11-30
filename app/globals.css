@@ -1,24 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@theme {
-  --color-paper: #f7f5ef;
-  --color-ink: #1c1913;
-  --color-muted: #6f6a5c;
-  --color-line: #e3dfd2;
-  --color-accent: #f04e14;
-}
-
 @layer base {
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: #fafafa;
+    color: #09090b;
   }
-}
-
-.font-display {
-  font-family: var(--font-bricolage), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }

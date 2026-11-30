@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Camera, Check, Coffee, Users } from 'lucide-react';
+import { Camera, Coffee, Users } from 'lucide-react';
 import { PRESET_OVERLAYS } from '@/lib/templates';
 import { SAWERIA_URL } from '@/components/SupportCard';
 import LiveStamp from '@/components/LiveStamp';
@@ -108,7 +108,6 @@ export default function LandingPage() {
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-zinc-900 px-4 text-[12px] font-bold text-white transition-colors hover:bg-black"
           >
             Mulai foto
-            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </header>
@@ -118,15 +117,11 @@ export default function LandingPage() {
         <section className="border-b border-zinc-200">
           <div className="mx-auto grid max-w-5xl items-center gap-12 px-5 pb-12 pt-12 sm:px-8 lg:grid-cols-[1.2fr_0.8fr] lg:pb-16 lg:pt-16">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500">
-                Photobooth online · gratis
-              </p>
               <h1 className="mt-4 max-w-xl text-[32px] font-bold leading-[1.08] tracking-tight sm:text-[44px]">
-                Photobooth online gratis, langsung dari browser.
+                Photobooth online, langsung dari browser.
               </h1>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-zinc-600">
-                Foto solo dengan hasil kertas 2R atau 4R, atau foto berdua lewat kode room. Jadi,
-                tinggal unduh.
+                Foto solo dengan hasil kertas 2R atau 4R, atau foto berdua lewat kode room. Tanpa akun, tanpa watermark, tinggal unduh.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
@@ -144,11 +139,7 @@ export default function LandingPage() {
                   Foto berdua
                 </Link>
               </div>
-              <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-zinc-500">
-                <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5" /> Gratis</span>
-                <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5" /> Tanpa akun</span>
-                <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5" /> Tanpa watermark</span>
-              </p>
+              <p className="mt-5 text-[12px] text-zinc-500">Gratis, tanpa akun, tanpa watermark.</p>
             </div>
 
             {/* Hasil cetak 2R */}
@@ -186,7 +177,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mt-3 flex items-end justify-between border-t border-zinc-200 pt-2">
                   <div>
-                    <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-900">FOTOYUK</p>
+                    <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-900">FOTOYOOK</p>
                     <p className="font-mono text-[8px] tracking-[0.16em] text-zinc-400">2 POSE</p>
                   </div>
                   <span className="font-mono text-[9px] font-bold tracking-[0.16em] text-zinc-500">2R</span>
@@ -194,7 +185,7 @@ export default function LandingPage() {
               </div>
 
               <p className="mt-4 text-center text-[11.5px] leading-relaxed text-zinc-500">
-                Hasil 2R, 750 × 1050 px — siap cetak atau kirim ke chat.
+                Hasil 2R, 750 × 1050 px, siap cetak atau kirim ke chat.
               </p>
             </div>
           </div>
@@ -207,28 +198,28 @@ export default function LandingPage() {
               <div>
                 <h2 className="text-[16px] font-bold tracking-tight">Solo</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-zinc-600">
-                  2 atau 4 pose, hasil kertas 2R / 4R.
+                  2 atau 4 pose, hasil kertas 2R atau 4R. Foto, atur, unduh, selesai.
                 </p>
               </div>
               <Link
                 href="/studio?mode=solo"
                 className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-bold text-zinc-900 hover:underline"
               >
-                Mulai <ArrowRight className="h-3.5 w-3.5" />
+                Mulai
               </Link>
             </article>
             <article className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5">
               <div>
                 <h2 className="text-[16px] font-bold tracking-tight">Berdua</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-zinc-600">
-                  Dua kamera, satu kode room, hasil strip.
+                  Dua kamera, satu kode room.
                 </p>
               </div>
               <Link
                 href="/studio?mode=duo"
                 className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-bold text-zinc-900 hover:underline"
               >
-                Mulai <ArrowRight className="h-3.5 w-3.5" />
+                Mulai
               </Link>
             </article>
           </div>
@@ -297,7 +288,7 @@ export default function LandingPage() {
         {/* FAQ */}
         <section id="faq" className="border-b border-zinc-200">
           <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
-            <h2 className="text-[22px] font-bold tracking-tight">FAQ</h2>
+            <h2 className="text-[22px] font-bold tracking-tight">Sering ditanya</h2>
             <div className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200">
               {faqs.map((item) => (
                 <details key={item.q} className="group py-4">
@@ -321,7 +312,7 @@ export default function LandingPage() {
               </h2>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-zinc-600">
                 Server dan pengembangan kami biayai sendiri. Kalau hasil fotonya berguna, traktir kopi
-                mulai Rp 5.000 lewat Saweria — seikhlasnya, tidak wajib.
+                mulai Rp 5.000 lewat Saweria, seikhlasnya dan tidak wajib.
               </p>
             </div>
             <a
@@ -332,7 +323,6 @@ export default function LandingPage() {
             >
               <Coffee className="h-4 w-4" />
               Traktir kopi
-              <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" />
             </a>
           </div>
         </section>

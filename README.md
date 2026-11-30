@@ -27,6 +27,17 @@ cp .env.example .env.local   # lalu isi nilainya
 npm run dev
 ```
 
+## Verifikasi
+
+```bash
+npm ci
+npm run lint
+./node_modules/.bin/tsc --noEmit
+npm run build
+```
+
+Flag `--no-install` mencegah `npx` mengambil paket `tsc` dari registry, sehingga typecheck memakai TypeScript lokal. CI menjalankan lint, typecheck, dan build pada tiap push/PR ke `main` (`.github/workflows/ci.yml`), dengan variabel Supabase tipu agar build tidak memerlukan kredensial.
+
 ## Environment variables
 
 | Variabel | Wajib | Keterangan |
@@ -36,7 +47,7 @@ npm run dev
 | `NEXT_PUBLIC_SITE_URL` | — | Canonical URL (default `https://lovyubuy.vercel.app`) |
 | `ADMIN_PASSWORD` | — | Mengaktifkan panel `/admin` |
 | `ADMIN_SESSION_SECRET` | — | Opsional, kunci HMAC sesi admin (fallback ke ADMIN_PASSWORD) |
-| `SUPABASE_SERVICE_ROLE_KEY` | — | Untuk API route tulis overlay (server-side saja) |
+| `SUPABASE_SERVICE_ROLE_KEY` | — | Hanya untuk penulisan overlay lewat panel admin (server-side); wajib bila fitur editor overlay dipakai |
 
 ## Database
 

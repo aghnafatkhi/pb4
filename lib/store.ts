@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { getSupabase } from './supabase';
 
 // Firestore-like document store on Supabase (table: public.pb_docs).
 // Keeps the existing call sites unchanged while removing the Firestore dependency.
@@ -134,7 +134,7 @@ export function arrayUnion(...values: unknown[]) {
 }
 
 export async function getDoc(ref: DocRef): Promise<DocumentSnapshot> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('pb_docs')
     .select('id,data')
     .eq('collection', ref.coll)
@@ -146,7 +146,7 @@ export async function getDoc(ref: DocRef): Promise<DocumentSnapshot> {
 
 export async function setDoc(ref: DocRef, data: StoreData, options?: { merge?: boolean }) {
   const payload = serialize(data) as StoreData;
-  const { error } = await supabase.rpc('pb_set', {
+  const { error } = await getSupabase().rpc('pb_set', {
     p_coll: ref.coll,
     p_id: ref.id,
     p_data: payload,
@@ -168,7 +168,7 @@ export async function updateDoc(ref: DocRef, data: StoreData) {
     }
   }
 
-  const { error } = await supabase.rpc('pb_patch', {
+  const { error } = await getSupabase().rpc('pb_patch', {
     p_coll: ref.coll,
     p_id: ref.id,
     p_patch: patch,
@@ -178,7 +178,7 @@ export async function updateDoc(ref: DocRef, data: StoreData) {
 }
 
 export async function deleteDoc(ref: DocRef) {
-  const { error } = await supabase.rpc('pb_delete', { p_coll: ref.coll, p_id: ref.id });
+  const { error } = await getSupabase().rpc('pb_delete', { p_coll: ref.coll, p_id: ref.id });
   if (error) throw error;
 }
 
@@ -205,7 +205,7 @@ export function onSnapshot(
         const snap = await getDoc(ref);
         if (active) callback(snap);
       } else {
-        const { data, error } = await supabase.from('pb_docs').select('id,data').eq('collection', ref.coll);
+        const { data, error } = await getSupabase().from('pb_docs').select('id,data').eq('collection', ref.coll);
         if (error) throw error;
         const rows = (data ?? []) as Array<{ id: string; data: StoreData }>;
         const filters = ref.kind === 'query' ? ref.filters : [];
@@ -224,7 +224,7 @@ export function onSnapshot(
   const filter = ref.kind === 'doc' ? `id=eq.${ref.id}` : `collection=eq.${ref.coll}`;
   const channelName = `pb_${ref.kind}_${ref.coll}_${ref.kind === 'doc' ? ref.id : 'all'}_${makeId()}`;
 
-  channel = supabase
+  channel = getSupabase()
     .channel(channelName)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pb_docs', filter }, (payload) => {
       const event = payload as { eventType?: string; new?: { data?: StoreData } };
@@ -238,7 +238,7 @@ export function onSnapshot(
 
   return () => {
     active = false;
-    if (channel) void supabase.removeChannel(channel);
+    if (channel) void getSupabase().removeChannel(channel);
     channel = null;
   };
 }

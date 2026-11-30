@@ -113,7 +113,7 @@ export default function OpengraphImage() {
           >
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 4, color: '#09090b' }}>
-                FOTOYUK
+                FOTOYOOK
               </div>
               <div style={{ fontSize: 11, letterSpacing: 2, color: '#a1a1aa' }}>SOLO · BERDUA</div>
             </div>

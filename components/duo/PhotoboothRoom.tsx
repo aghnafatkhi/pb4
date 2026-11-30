@@ -339,7 +339,7 @@ export default function PhotoboothRoom({
              }).replace(/\//g, '.');
          })();
          const showDate = currentRoom.showFooterDate !== false;
-         const footerTitle = ((currentRoom.footerName || '').trim() || customMatch?.name || 'FOTOYUK').toUpperCase();
+         const footerTitle = ((currentRoom.footerName || '').trim() || customMatch?.name || 'FOTOYOOK').toUpperCase();
 
          if (customMatch && themeImgs[0]) {
              const iconWidth = 70;

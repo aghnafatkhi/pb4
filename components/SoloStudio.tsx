@@ -163,7 +163,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
         year: 'numeric',
       }).replace(/\//g, '.');
     })();
-    const footerTitle = (footerName.trim() || preset?.name || 'FOTOYUK').toUpperCase();
+    const footerTitle = (footerName.trim() || preset?.name || 'FOTOYOOK').toUpperCase();
 
     const titleY = canvas.height - Math.round(paper.footer * 0.56);
     const subY = canvas.height - Math.round(paper.footer * 0.2);
@@ -177,7 +177,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.fillStyle = subColor;
     ctx.font = '500 12px monospace';
     ctx.fillText(
-      showFooterDate ? `${dateStr} • FOTOYUK` : 'FOTOYUK',
+      showFooterDate ? `${dateStr} • FOTOYOOK` : 'FOTOYOOK',
       canvas.width / 2,
       subY
     );

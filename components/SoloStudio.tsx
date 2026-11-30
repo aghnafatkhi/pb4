@@ -13,13 +13,14 @@ import { filterOptions, getFilterCSS, swatchTextColor } from '@/lib/photoFilters
 import { compressScreenshot } from '@/lib/imageUtils';
 import { PRESET_OVERLAYS } from '@/lib/templates';
 import SupportCard from './SupportCard';
+import StripMark from './StripMark';
 
 const BASE_COLORS = [
   { hex: '#ffffff', label: 'Putih' },
-  { hex: '#000000', label: 'Hitam' },
-  { hex: '#f4f4f5', label: 'Zinc' },
-  { hex: '#fbcfe8', label: 'Pink' },
-  { hex: '#bfdbfe', label: 'Biru' },
+  { hex: '#1c1913', label: 'Hitam' },
+  { hex: '#f7f5ef', label: 'Krem' },
+  { hex: '#f2c1a0', label: 'Persik' },
+  { hex: '#d9d4c5', label: 'Abu' },
 ];
 
 const COUNTDOWN_SECONDS = 3;
@@ -149,8 +150,8 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.filter = 'none';
 
     const baseLower = String(baseColor).toLowerCase();
-    const textColor = baseLower === '#000000' ? '#ffffff' : '#18181b';
-    const subColor = baseLower === '#000000' ? '#a1a1aa' : '#71717a';
+    const textColor = baseLower === '#000000' ? '#ffffff' : '#1c1913';
+    const subColor = baseLower === '#000000' ? '#a1a1aa' : '#6f6a5c';
 
     const dateStr = (() => {
       if (/^\d{4}-\d{2}-\d{2}$/.test(footerDate)) {
@@ -163,7 +164,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
         year: 'numeric',
       }).replace(/\//g, '.');
     })();
-    const footerTitle = (footerName.trim() || preset?.name || 'FOTOYUK').toUpperCase();
+    const footerTitle = (footerName.trim() || preset?.name || 'PHOTOYOOK').toUpperCase();
 
     const titleY = canvas.height - Math.round(paper.footer * 0.56);
     const subY = canvas.height - Math.round(paper.footer * 0.2);
@@ -177,7 +178,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.fillStyle = subColor;
     ctx.font = '500 12px monospace';
     ctx.fillText(
-      showFooterDate ? `${dateStr} • FOTOYUK` : 'FOTOYUK',
+      showFooterDate ? `${dateStr} • PHOTOYOOK` : 'PHOTOYOOK',
       canvas.width / 2,
       subY
     );
@@ -201,7 +202,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
       ctx.translate(centerX, layerY + layerHeight / 2);
       ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
       if (layer.type === 'text' && layer.text) {
-        ctx.fillStyle = layer.color || '#18181B';
+        ctx.fillStyle = layer.color || '#1c1913';
         ctx.font = `bold ${Math.round((layer.fontSize || 32) * layerScale)}px ${layer.fontFamily || 'sans-serif'}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -292,26 +293,26 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
   const downloadPhoto = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = `fotoyuk-solo-${paper.id.toLowerCase()}-${Date.now()}.png`;
+    link.download = `photoyook-solo-${paper.id.toLowerCase()}-${Date.now()}.png`;
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
     setSupportVisible(true);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-100">
-      <header className="bg-white border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col bg-paper">
+      <header className="bg-paper border-b border-line px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             onClick={onExit}
-            className="p-2 -ml-2 rounded-xl text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+            className="p-2 -ml-2 rounded-lg text-muted hover:text-ink hover:bg-line/60 transition-colors"
             aria-label="Kembali"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-sm font-bold text-zinc-900 leading-none">Fotoyuk Solo</div>
-            <div className="text-[11px] text-zinc-500 mt-1">{paper.id} · {frames} pose · {userName}</div>
+            <div className="font-display text-sm font-bold text-ink leading-none">Photoyook Solo</div>
+            <div className="text-[11px] text-muted mt-1">{paper.id} · {frames} pose · {userName}</div>
           </div>
         </div>
       </header>
@@ -320,22 +321,22 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
         {phase === 'result' ? (
           <div className="w-full max-w-sm flex flex-col items-center space-y-4">
             <div
-              className="w-full bg-white rounded-[20px] p-2.5 ring-1 ring-zinc-200 shadow-[0_24px_48px_-32px_rgba(9,9,11,0.55)]"
+              className="w-full bg-white rounded-lg p-2.5 border border-line shadow-[8px_10px_0_-3px_rgba(28,25,19,0.10)]"
               style={{ aspectRatio: `${paper.width} / ${paper.height}` }}
             >
               <canvas ref={canvasRef} className="w-full h-full object-contain rounded-xl" />
             </div>
 
             <div className="w-full space-y-1.5">
-              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Filter</span>
-              <div className="w-full flex overflow-x-auto bg-white p-1.5 rounded-2xl border border-zinc-200 gap-1.5">
+              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Filter</span>
+              <div className="w-full flex overflow-x-auto bg-white p-1.5 rounded-lg border border-line gap-1.5">
                 {filterOptions.map((f) => (
                   <button
                     key={f.id}
                     onClick={() => setFilterId(f.id)}
                     aria-pressed={filterId === f.id}
                     className={`px-3.5 h-8 text-xs font-semibold rounded-xl shrink-0 transition-colors duration-200 cursor-pointer ${
-                      filterId === f.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100'
+                      filterId === f.id ? 'bg-ink text-paper' : 'text-muted hover:bg-line/60'
                     }`}
                   >
                     {f.name}
@@ -345,8 +346,8 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             </div>
 
             <div className="w-full space-y-1.5">
-              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Tema frame</span>
-              <div className="w-full flex overflow-x-auto bg-white p-2 rounded-2xl border border-zinc-200 gap-2 items-center">
+              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Tema frame</span>
+              <div className="w-full flex overflow-x-auto bg-white p-2 rounded-lg border border-line gap-2 items-center">
                 {[
                   ...BASE_COLORS.map((c) => ({ id: c.hex, hex: c.hex, label: undefined as string | undefined, preset: undefined })),
                   ...PRESET_OVERLAYS.map((p) => ({ id: p.id, hex: p.hex, label: p.label, preset: p })),
@@ -359,7 +360,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                       aria-pressed={active}
                       title={bg.preset?.name || bg.hex}
                       className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 cursor-pointer ${
-                        active ? 'border-zinc-900 ring-2 ring-zinc-900/70' : 'border-zinc-300 hover:scale-105'
+                        active ? 'border-ink ring-2 ring-accent/50' : 'border-line hover:border-muted'
                       }`}
                       style={{
                         backgroundColor: bg.preset?.baseColor || bg.hex,
@@ -383,15 +384,15 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               </div>
             </div>
 
-            <div className="w-full rounded-2xl border border-zinc-200 bg-white p-3 space-y-2">
+            <div className="w-full rounded-lg border border-line bg-white p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Teks & tanggal</span>
-                <label className="flex items-center gap-2 text-[11px] font-semibold text-zinc-600 cursor-pointer select-none">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Teks & tanggal</span>
+                <label className="flex items-center gap-2 text-[11px] font-semibold text-muted cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={showFooterDate}
                     onChange={(e) => setShowFooterDate(e.target.checked)}
-                    className="w-3.5 h-3.5 accent-zinc-900 cursor-pointer"
+                    className="w-3.5 h-3.5 accent-ink cursor-pointer"
                   />
                   Tanggal
                 </label>
@@ -403,7 +404,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                   onChange={(e) => setFooterName(e.target.value.slice(0, 28))}
                   placeholder="Nama di foto"
                   aria-label="Nama pada foto"
-                  className="h-9 px-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold focus:outline-none focus:border-zinc-900 focus:bg-white"
+                  className="h-9 px-2.5 rounded-md border border-line bg-paper text-xs font-semibold focus:outline-none focus:border-ink focus:bg-white"
                 />
                 <input
                   type="date"
@@ -411,7 +412,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                   disabled={!showFooterDate}
                   onChange={(e) => setFooterDate(e.target.value)}
                   aria-label="Tanggal pada foto"
-                  className="h-9 px-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold focus:outline-none focus:border-zinc-900 focus:bg-white disabled:opacity-40"
+                  className="h-9 px-2.5 rounded-md border border-line bg-paper text-xs font-semibold focus:outline-none focus:border-ink focus:bg-white disabled:opacity-40"
                 />
               </div>
             </div>
@@ -419,14 +420,14 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             <div className="flex gap-2 w-full">
               <button
                 onClick={downloadPhoto}
-                className="flex-1 h-12 bg-zinc-900 hover:bg-black text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] cursor-pointer"
+                className="flex-1 h-12 bg-ink hover:bg-black text-paper rounded-[10px] text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Unduh Foto</span>
               </button>
               <button
                 onClick={retake}
-                className="px-4 h-12 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer"
+                className="px-4 h-12 bg-line/60 hover:bg-line text-ink rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer"
               >
                 <RefreshCcw className="w-4 h-4" />
                 <span>Ulang</span>
@@ -435,21 +436,21 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
 
             {supportVisible && <SupportCard />}
 
-            <p className="text-[11px] text-zinc-400 text-center">
+            <p className="text-[11px] text-muted/70 text-center">
               Foto diproses di perangkat ini. Tidak ada yang diunggah.
             </p>
           </div>
         ) : (
           <div className="w-full max-w-sm flex flex-col items-center space-y-4">
             <div
-              className="relative w-full rounded-2xl overflow-hidden bg-black border border-zinc-300"
+              className="relative w-full rounded-lg overflow-hidden bg-black border border-line"
               style={{ aspectRatio: '4 / 3' }}
             >
               {cameraError ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-100 text-zinc-900">
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-paper text-ink">
                   <Camera className="w-8 h-8 text-red-500 mb-2" />
                   <p className="font-bold text-xs">Kamera Tidak Tersedia</p>
-                  <p className="text-[11px] text-zinc-500 mt-1">{cameraError}</p>
+                  <p className="text-[11px] text-muted mt-1">{cameraError}</p>
                 </div>
               ) : (
                 <Webcam
@@ -474,7 +475,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-900/80 text-center text-white">
                   <Camera className="w-7 h-7 opacity-90" />
                   <p className="font-bold text-xs">Izinkan akses kamera</p>
-                  <p className="text-[11px] text-zinc-300 max-w-[220px]">
+                  <p className="text-[11px] text-paper/70 max-w-[220px]">
                     Klik “Izinkan” pada dialog browser di bagian atas layar. Tanpa izin, foto tidak bisa dimulai.
                   </p>
                 </div>
@@ -498,15 +499,15 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             </div>
 
             <div className="w-full space-y-1.5">
-              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Filter</span>
-              <div className="w-full flex overflow-x-auto bg-white p-1.5 rounded-2xl border border-zinc-200 gap-1.5">
+              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Filter</span>
+              <div className="w-full flex overflow-x-auto bg-white p-1.5 rounded-lg border border-line gap-1.5">
                 {filterOptions.map((f) => (
                   <button
                     key={f.id}
                     onClick={() => setFilterId(f.id)}
                     aria-pressed={filterId === f.id}
                     className={`px-3.5 h-8 text-xs font-semibold rounded-xl shrink-0 transition-colors duration-200 cursor-pointer ${
-                      filterId === f.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100'
+                      filterId === f.id ? 'bg-ink text-paper' : 'text-muted hover:bg-line/60'
                     }`}
                   >
                     {f.name}
@@ -520,15 +521,15 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               disabled={!cameraReady || Boolean(cameraError) || isShooting}
               className={`w-full h-12 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer ${
                 !cameraReady || cameraError || isShooting
-                  ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
-                  : 'bg-zinc-900 hover:bg-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                  ? 'bg-line text-muted cursor-not-allowed'
+                  : 'bg-ink hover:bg-black text-paper'
               }`}
             >
               <Camera className="w-4 h-4" />
               <span>{isShooting ? `Pose ${Math.min(photos.length + 1, frames)} dari ${frames}...` : `Mulai Foto · ${frames} Pose`}</span>
             </button>
 
-            <p className="text-[11px] text-zinc-500 text-center">
+            <p className="text-[11px] text-muted text-center">
               Duduk di depan kamera, lalu mulai. Hitung mundur {COUNTDOWN_SECONDS} detik per pose.
             </p>
           </div>

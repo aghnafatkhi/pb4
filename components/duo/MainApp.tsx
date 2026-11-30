@@ -803,7 +803,7 @@ export default function MainApp({ user }: { user: {uid: string} }) {
         {/* Top Header */}
         <div className="flex items-start justify-between gap-3 pb-5 border-b border-zinc-100">
           <div className="min-w-0">
-            <h1 className="text-[19px] font-bold text-zinc-900 tracking-tight leading-none">Fotoyuk</h1>
+            <h1 className="text-[19px] font-bold text-zinc-900 tracking-tight leading-none">Photoyook</h1>
             <p className="text-[11px] text-zinc-500 mt-1.5">Photobooth online — solo atau berdua.</p>
             <div className="flex items-center gap-1.5 mt-2.5">
               {isEditingName ? (

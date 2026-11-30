@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Camera } from 'lucide-react';
+import StripMark from '@/components/StripMark';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privasi',
   description:
-    'Bagaimana Fotoyuk memperlakukan foto dan data Anda: mode solo diproses di browser, mode berdua dikirim sementara ke server, tanpa akun dan tanpa pelacak iklan.',
+    'Bagaimana Photoyook memperlakukan foto dan data Anda: mode solo diproses di browser, mode berdua dikirim sementara ke server, tanpa akun dan tanpa pelacak iklan.',
   alternates: { canonical: '/privasi' },
   openGraph: {
     type: 'article',
     url: `${SITE_URL}/privasi`,
-    title: 'Privasi · Fotoyuk',
+    title: 'Privasi · Photoyook',
     description:
       'Foto mode solo tidak pernah dikirim ke server. Foto mode berdua hanya singgah di server agar dua kamera bisa digabung.',
   },
@@ -22,26 +23,24 @@ const UPDATED = '19 November 2026';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-[15px] font-bold tracking-tight text-zinc-900">{title}</h2>
-      <div className="mt-2 space-y-2 text-[13.5px] leading-relaxed text-zinc-600">{children}</div>
+      <h2 className="font-display text-[15px] font-bold tracking-tight text-ink">{title}</h2>
+      <div className="mt-2 space-y-2 text-[13.5px] leading-relaxed text-muted">{children}</div>
     </section>
   );
 }
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
-      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur">
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label="Fotoyuk, beranda">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
-              <Camera className="h-4 w-4" />
-            </span>
-            <span className="text-[17px] font-bold tracking-tight">Fotoyuk</span>
+          <Link href="/" className="flex items-center gap-2" aria-label="Photoyook, beranda">
+            <StripMark className="h-7 w-7 text-ink" />
+            <span className="font-display text-[17px] font-bold tracking-tight">Photoyook</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[12px] font-bold text-zinc-600 transition-colors hover:text-zinc-900"
+            className="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Beranda
@@ -50,19 +49,19 @@ export default function PrivacyPage() {
       </header>
 
       <main className="mx-auto max-w-3xl px-5 pb-16 pt-12 sm:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500">Privasi</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted">Privasi</p>
         <h1 className="mt-3 text-[32px] font-bold leading-[1.1] tracking-tight sm:text-[40px]">
           Foto Anda, sejauh mana kami menyentuhnya.
         </h1>
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-600">
-          Fotoyuk tidak meminta akun dan tidak memasang iklan. Bagian ini menjelaskan data apa yang
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+          Photoyook tidak meminta akun dan tidak memasang iklan. Bagian ini menjelaskan data apa yang
           benar-benar berpindah, ke mana, dan berapa lama tinggal.
         </p>
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted/70">
           Diperbarui {UPDATED}
         </p>
 
-        <div className="mt-10 border-t border-zinc-200 pt-8">
+        <div className="mt-10 border-t border-line pt-8">
           <Section title="Mode solo: tidak ada yang dikirim">
             <p>
               Kamera dibaca langsung dari browser dan strip disusun di perangkat Anda. Foto, pilihan
@@ -92,7 +91,7 @@ export default function PrivacyPage() {
           <Section title="Yang tidak kami kumpulkan">
             <p>
               Tidak ada akun, kata sandi, nomor telepon, atau alamat surel yang diminta untuk memakai
-              Fotoyuk. Tidak ada cookie iklan, tidak ada pixel pelacak dari jaringan pengiklan, dan
+              Photoyook. Tidak ada cookie iklan, tidak ada pixel pelacak dari jaringan pengiklan, dan
               tidak ada penjualan data ke pihak lain.
             </p>
           </Section>
@@ -120,7 +119,7 @@ export default function PrivacyPage() {
               atau kirim kode room dan perkiraan waktunya ke{' '}
               <a
                 href="mailto:aghna1011@gmail.com"
-                className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-900"
+                className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
               >
                 aghna1011@gmail.com
               </a>
@@ -139,7 +138,7 @@ export default function PrivacyPage() {
         <div className="mt-12">
           <Link
             href="/studio?mode=solo"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 text-[13px] font-bold text-white transition-colors hover:bg-black"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-ink px-6 text-[13px] font-bold text-paper transition-colors hover:bg-black"
           >
             <Camera className="h-4 w-4" />
             Mulai foto
@@ -147,15 +146,15 @@ export default function PrivacyPage() {
         </div>
       </main>
 
-      <footer className="border-t border-zinc-200 bg-zinc-50">
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-5 py-7 text-[11.5px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="border-t border-line bg-paper">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-5 py-7 text-[11.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>
-            <span className="font-bold text-zinc-900">Fotoyuk</span> — photobooth online gratis.
+            <span className="font-bold text-zinc-900">Photoyook</span> — photobooth online gratis.
           </span>
           <nav className="flex gap-5" aria-label="Navigasi footer">
-            <Link href="/" className="hover:text-zinc-900">Beranda</Link>
-            <Link href="/studio" className="hover:text-zinc-900">Studio</Link>
-            <Link href="/privasi" className="text-zinc-900">Privasi</Link>
+            <Link href="/" className="hover:text-ink">Beranda</Link>
+            <Link href="/studio" className="hover:text-ink">Studio</Link>
+            <Link href="/privasi" className="text-ink">Privasi</Link>
           </nav>
         </div>
       </footer>

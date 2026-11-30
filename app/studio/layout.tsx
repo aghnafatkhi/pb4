@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Studio',
-  description: 'Studio photobooth Fotoyuk: foto solo atau berdua langsung dari browser.',
+  description: 'Studio photobooth Photoyook: foto solo atau berdua langsung dari browser.',
   robots: { index: false, follow: false },
 };
 

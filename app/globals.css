@@ -2,12 +2,13 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --color-paper: #efeadd;
-  --color-ink: #2e3440;
-  --color-teal: #5e9ea0;
-  --color-accent: #f04e23;
-  --color-line: #ddd6c6;
-  --color-muted: #6f6f6a;
+  --color-paper: #f3eee3;
+  --color-ink: #2a251f;
+  --color-sage: #7c9a82;
+  --color-accent: #c8442c;
+  --color-film: #c08a5e;
+  --color-line: #ded6c4;
+  --color-muted: #6e675c;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-gochi), cursive;
   --font-mono: var(--font-dmmono), monospace;
@@ -23,6 +24,17 @@
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-paper);
     color: var(--color-ink);
+  }
+
+  /* Butir halus seperti butiran film, sengaja sangat tipis */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   ::selection {

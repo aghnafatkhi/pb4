@@ -70,8 +70,8 @@ const jsonLd = {
 };
 
 const FRAMES = [
-  { bg: 'linear-gradient(155deg, #d8e3df, #a9c2bd)' },
-  { bg: 'linear-gradient(155deg, #cfdcd6, #93aca6)' },
+  { bg: 'linear-gradient(155deg, #dbe0d0, #a7b8a0)' },
+  { bg: 'linear-gradient(155deg, #ded5c1, #b3a68d)' },
 ];
 
 export default function LandingPage() {
@@ -100,7 +100,7 @@ export default function LandingPage() {
           </nav>
           <Link
             href="/studio?mode=solo"
-            className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-4 py-2 text-[13px] font-bold text-white shadow-[3px_3px_0_#2e3440] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#2e3440]"
+            className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-4 py-2 text-[13px] font-bold text-white shadow-[3px_3px_0_#2a251f] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#2a251f]"
           >
             Mulai foto
           </Link>
@@ -122,7 +122,7 @@ export default function LandingPage() {
               style={{ animationDelay: '90ms' }}
             >
               Fotonya seru,{' '}
-              <span className="inline-block -rotate-1 bg-teal px-1 text-paper">hasilnya</span> rapi.
+              <span className="inline-block -rotate-1 bg-sage px-1 text-ink">hasilnya</span> rapi.
             </h1>
             <p
               className="fade-up mt-6 max-w-md text-[16px] leading-relaxed text-muted"
@@ -137,7 +137,7 @@ export default function LandingPage() {
             >
               <Link
                 href="/studio?mode=solo"
-                className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-7 py-4 text-[15px] font-bold text-white shadow-[5px_5px_0_#2e3440] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2e3440]"
+                className="inline-block rounded-[3px] border-[1.5px] border-ink bg-accent px-7 py-4 text-[15px] font-bold text-white shadow-[5px_5px_0_#2a251f] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2a251f]"
               >
                 Mulai foto
               </Link>
@@ -158,14 +158,14 @@ export default function LandingPage() {
             >
               2 detik jadi →
             </span>
-            <div className="relative mx-auto w-[270px] rotate-[2.5deg] rounded-[3px] border border-line bg-white p-3.5 shadow-[0_24px_50px_-24px_rgba(46,52,64,0.45)] transition-transform duration-500 hover:rotate-0">
+            <div className="relative mx-auto w-[270px] rotate-[2.5deg] rounded-[3px] border border-line bg-white p-3.5 shadow-[0_24px_50px_-24px_rgba(42,37,31,0.42)] transition-transform duration-500 hover:rotate-0">
               <span
                 aria-hidden="true"
-                className="absolute -top-4 left-1/2 h-8 w-[110px] -translate-x-1/2 -rotate-3 bg-[rgba(94,158,160,0.35)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                className="absolute -top-4 left-1/2 h-8 w-[110px] -translate-x-1/2 -rotate-3 bg-[rgba(192,138,94,0.45)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
               />
               <span
                 aria-hidden="true"
-                className="absolute -bottom-3.5 -right-8 h-8 w-[90px] rotate-45 bg-[rgba(94,158,160,0.35)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                className="absolute -bottom-3.5 -right-8 h-8 w-[90px] rotate-45 bg-[rgba(192,138,94,0.45)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
               />
               <div className="space-y-2.5" aria-hidden="true">
                 {FRAMES.map((frame, i) => (
@@ -196,7 +196,7 @@ export default function LandingPage() {
           </Reveal>
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             <Reveal delay={0}>
-              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2e3440] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#f04e23]">
+              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2a251f] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#c8442c]">
                 <h3 className="flex items-center gap-3 text-[20px] font-extrabold">
                   <span className="rounded-[2px] bg-ink px-2 py-0.5 font-mono text-[11px] font-medium text-paper">
                     01
@@ -215,7 +215,7 @@ export default function LandingPage() {
               </article>
             </Reveal>
             <Reveal delay={120}>
-              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2e3440] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#f04e23]">
+              <article className="rounded-[3px] border-[1.5px] border-ink bg-white p-7 shadow-[4px_4px_0_#2a251f] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_#c8442c]">
                 <h3 className="flex items-center gap-3 text-[20px] font-extrabold">
                   <span className="rounded-[2px] bg-ink px-2 py-0.5 font-mono text-[11px] font-medium text-paper">
                     02

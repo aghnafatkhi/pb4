@@ -23,18 +23,13 @@ import Webcam from 'react-webcam';
 import { FriendItem, RoomData, CustomOverlayData } from './types';
 import { timestampToMillis, playNotificationSound, ROOM_TTL_MS } from './shared';
 import {
-  Camera,
   RefreshCcw,
   Check,
-  Users,
   Download,
   MessageSquare,
   Send,
   X,
   Copy,
-  Trash2,
-  UserPlus,
-  Edit3
 } from 'lucide-react';
 
 export default function PhotoboothRoom({ 
@@ -580,7 +575,7 @@ export default function PhotoboothRoom({
 
   if (!room) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-zinc-600 font-mono text-sm">
+      <div className="flex min-h-screen items-center justify-center bg-paper font-mono text-[12px] text-muted">
         Menghubungkan ke room...
       </div>
     );
@@ -591,91 +586,80 @@ export default function PhotoboothRoom({
   const otherData = room[otherRole];
   const partnerName = otherData?.name || (otherRole === 'host' ? 'Host' : 'Guest');
   const isPartnerAlreadyFriend = otherData?.uid && friends.some(f => f.uid === otherData.uid);
-  
-  let statusText = 'Menunggu peserta terhubung...';
+  const poseTotal = getFrameCount(room.layout);
+
+  let statusText = 'Menunggu peserta terhubung';
   if (cameraError) {
-    statusText = 'Kamera tidak tersedia. Izinkan akses kamera untuk melanjutkan.';
+    statusText = 'Kamera tidak tersedia';
   } else if (!cameraReady) {
-    statusText = 'Menyiapkan kamera...';
+    statusText = 'Menyiapkan kamera';
   } else if (room.status === 'both_connected' || room.status === 'ready') {
     if (!otherData?.connected) {
-      statusText = `${partnerName} terputus.`;
+      statusText = `${partnerName} terputus`;
     } else if (myData?.ready && !otherData?.ready) {
-      statusText = `Menunggu ${partnerName} siap...`;
+      statusText = `Menunggu ${partnerName}`;
     } else if (!myData?.ready && otherData?.ready) {
-      statusText = `${partnerName} sudah siap.`;
+      statusText = `${partnerName} sudah siap`;
     } else {
-      statusText = 'Kedua peserta siap.';
+      statusText = 'Keduanya siap';
     }
   }
 
   return (
-    <div className="min-h-screen bg-zinc-100 text-zinc-900 flex flex-col justify-between">
-      
-      {/* Top Header Bar */}
-      <header className="bg-white border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="bg-zinc-100 px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border border-zinc-200">
-            <span>{roomCode}</span>
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-14 w-full max-w-[460px] items-center justify-between gap-3 px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               onClick={() => navigator.clipboard.writeText(roomCode)}
-              className="text-zinc-400 hover:text-black"
-              title="Salin Kode"
+              className="flex items-center gap-1.5 border border-line px-2.5 py-1 font-mono text-[11.5px] tracking-[0.14em] transition-colors hover:border-ink"
+              title="Salin kode room"
             >
-              <Copy className="w-3 h-3" />
+              {roomCode}
+              <Copy className="h-3 w-3 text-muted" />
             </button>
+            <span className="truncate font-mono text-[10.5px] text-muted">{userName}</span>
           </div>
 
-          <span className="text-xs font-semibold text-zinc-600">
-            {role}: {userName}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {otherData?.connected && otherData?.uid && !isPartnerAlreadyFriend && (
+          <div className="flex shrink-0 items-center gap-2">
+            {otherData?.connected && otherData?.uid && !isPartnerAlreadyFriend && (
+              <button
+                onClick={handleSavePartnerAsFriend}
+                className="border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors hover:border-ink"
+                title="Tambah sebagai teman"
+              >
+                {partnerAdded ? 'Berteman' : 'Tambah teman'}
+              </button>
+            )}
             <button
-              onClick={handleSavePartnerAsFriend}
-              className="px-2.5 py-1 bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold rounded-lg flex items-center gap-1"
+              onClick={onLeave}
+              className="px-1 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:text-accent"
             >
-              {partnerAdded ? <Check className="w-3 h-3 text-emerald-600" /> : <UserPlus className="w-3 h-3" />}
-              <span>{partnerAdded ? 'Berteman' : 'Tambah Teman'}</span>
+              Keluar
             </button>
-          )}
-
-          <button 
-            onClick={onLeave} 
-            className="px-3 py-1 bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold rounded-lg"
-          >
-            Keluar
-          </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4">
-        
+      <main className="mx-auto w-full max-w-[440px] flex-1 px-5 pb-20 pt-6">
         {isCaptured ? (
-          /* RESULT VIEW */
-          <div className="w-full max-w-sm flex flex-col items-center space-y-4">
-            
-            {/* Canvas Output */}
-            <div className="w-full aspect-[5/7] bg-white rounded-[20px] p-2.5 ring-1 ring-zinc-200 shadow-[0_24px_48px_-32px_rgba(9,9,11,0.55)]">
-              <canvas ref={canvasRef} className="w-full h-full object-contain rounded-xl" />
+          <div>
+            <div className="border border-ink/20 bg-white p-2.5 shadow-[0_24px_50px_-30px_rgba(42,37,31,0.5)]">
+              <canvas ref={canvasRef} className="block w-full" style={{ aspectRatio: '5 / 7' }} />
             </div>
 
-            {/* Filter Pills */}
-            <div className="w-full space-y-1.5">
-              <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Filter kamu</span>
-              <div className="w-full flex overflow-x-auto bg-white p-1.5 rounded-2xl border border-zinc-200 gap-1.5">
+            <div className="mt-6">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Filter kamu</p>
+              <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1">
                 {filterOptions.map(f => (
                   <button
                     key={f.id}
                     onClick={() => changeFilter(f.id)}
                     aria-pressed={(myData?.filter || 'normal') === f.id}
-                    className={`px-3.5 h-8 text-xs font-semibold rounded-xl shrink-0 transition-colors duration-200 cursor-pointer ${
-                      (myData?.filter || 'normal') === f.id 
-                        ? 'bg-zinc-900 text-white' 
-                        : 'text-zinc-600 hover:bg-zinc-100'
+                    className={`shrink-0 border px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-colors ${
+                      (myData?.filter || 'normal') === f.id
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-line text-muted hover:border-ink/50 hover:text-ink'
                     }`}
                   >
                     {f.name}
@@ -684,17 +668,15 @@ export default function PhotoboothRoom({
               </div>
             </div>
 
-            {/* Background / Custom Overlays (Host Only) */}
             {role === 'host' && (
-              <div className="w-full space-y-1.5">
-                <span className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Tema frame · host</span>
-                <div className="w-full flex overflow-x-auto bg-white p-2 rounded-2xl border border-zinc-200 gap-2 items-center">
+              <div className="mt-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Warna kertas</p>
+                <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
                   {[
                     { id: 'white', hex: '#ffffff', icon: undefined, label: undefined, baseColor: '#ffffff' },
                     { id: 'black', hex: '#000000', icon: undefined, label: undefined, baseColor: '#000000' },
-                    { id: 'zinc', hex: '#f4f4f5', icon: undefined, label: undefined, baseColor: '#f4f4f5' },
-                    { id: 'pink', hex: '#fbcfe8', icon: undefined, label: undefined, baseColor: '#fbcfe8' },
-                    { id: 'blue', hex: '#bfdbfe', icon: undefined, label: undefined, baseColor: '#bfdbfe' },
+                    { id: 'cream', hex: '#f3eee3', icon: undefined, label: undefined, baseColor: '#f3eee3' },
+                    { id: 'sage', hex: '#dbe0cf', icon: undefined, label: undefined, baseColor: '#dbe0cf' },
                     ...customOverlays
                       .filter(o => !o.layout || o.layout === room.layout)
                       .map(o => ({
@@ -710,18 +692,18 @@ export default function PhotoboothRoom({
                       onClick={() => changeOverlayBackground(bg.hex)}
                       aria-pressed={(room.overlayBackground || '#ffffff') === bg.hex}
                       title={bg.label || bg.hex}
-                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 cursor-pointer ${
-                        (room.overlayBackground || '#ffffff') === bg.hex 
-                          ? 'border-zinc-900 ring-2 ring-zinc-900/70' 
-                          : 'border-zinc-300 hover:scale-105'
+                      className={`grid h-8 w-8 shrink-0 place-items-center border transition-transform ${
+                        (room.overlayBackground || '#ffffff') === bg.hex
+                          ? 'border-ink ring-1 ring-ink'
+                          : 'border-line hover:-translate-y-0.5'
                       }`}
                       style={{ backgroundColor: bg.hex.startsWith('#') ? bg.hex : (bg.baseColor || '#ffffff') }}
                     >
                       {bg.icon ? (
-                        <img src={bg.icon} alt="" className="w-5 h-5 object-contain" />
+                            <img src={bg.icon} alt="" className="h-4 w-4 object-contain" />
                       ) : bg.label ? (
                         <span
-                          className="text-[8px] font-bold uppercase tracking-wide leading-none"
+                          className="text-[7.5px] font-bold uppercase leading-none tracking-wide"
                           style={{ color: swatchTextColor(bg.baseColor || bg.hex) }}
                         >
                           {bg.label.slice(0, 4)}
@@ -733,31 +715,30 @@ export default function PhotoboothRoom({
               </div>
             )}
 
-            {/* Footer text & date (Host Only) */}
             {role === 'host' && (
-              <div className="w-full rounded-2xl border border-zinc-200 bg-white p-3 space-y-2">
+              <div className="mt-5 border-t border-line pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">Teks & tanggal</span>
-                  <label className="flex items-center gap-2 text-[11px] font-semibold text-zinc-600 cursor-pointer select-none">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Teks di bawah foto</p>
+                  <label className="flex cursor-pointer select-none items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
                     <input
                       type="checkbox"
                       checked={room.showFooterDate !== false}
                       onChange={(e) => updateFooter({ showFooterDate: e.target.checked })}
-                      className="w-3.5 h-3.5 accent-zinc-900 cursor-pointer"
+                      className="h-3 w-3 accent-[#2a251f]"
                     />
                     Tanggal
                   </label>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <input
                     type="text"
                     defaultValue={room.footerName || ''}
-                    placeholder="Nama di foto"
+                    placeholder="Nama"
                     maxLength={28}
                     aria-label="Nama pada foto"
                     onBlur={(e) => updateFooter({ footerName: e.target.value.trim() })}
                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                    className="h-9 px-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold focus:outline-none focus:border-zinc-900 focus:bg-white"
+                    className="h-10 border border-line bg-white px-3 text-[12.5px] focus:border-ink focus:outline-none"
                   />
                   <input
                     type="date"
@@ -765,114 +746,135 @@ export default function PhotoboothRoom({
                     disabled={room.showFooterDate === false}
                     aria-label="Tanggal pada foto"
                     onChange={(e) => updateFooter({ footerDate: e.target.value })}
-                    className="h-9 px-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold focus:outline-none focus:border-zinc-900 focus:bg-white disabled:opacity-40"
+                    className="h-10 border border-line bg-white px-3 text-[12.5px] focus:border-ink focus:outline-none disabled:opacity-40"
                   />
                 </div>
               </div>
             )}
 
-            {/* Download and Retake */}
-            <div className="flex gap-2 w-full">
-              <button 
+            <div className="mt-6 flex gap-2">
+              <button
                 onClick={downloadPhoto}
-                className="flex-1 h-12 bg-zinc-900 hover:bg-black text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] cursor-pointer"
+                className="flex h-12 flex-1 items-center justify-center gap-2 bg-accent text-[13.5px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f]"
               >
-                <Download className="w-4 h-4" />
-                <span>Simpan Foto</span>
+                <Download className="h-4 w-4" />
+                Simpan foto
               </button>
-
-              <button 
+              <button
                 onClick={resetSession}
-                className="px-4 h-12 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer"
+                className="flex h-12 items-center justify-center gap-1.5 border border-ink px-4 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-paper"
               >
-                <RefreshCcw className="w-4 h-4" />
-                <span>Ulang</span>
+                <RefreshCcw className="h-3.5 w-3.5" />
+                Ulang
               </button>
             </div>
 
-            {supportVisible && <SupportCard />}
+            {supportVisible && (
+              <div className="mt-6">
+                <SupportCard />
+              </div>
+            )}
           </div>
         ) : (
-          /* CAMERA VIEW */
-          <div className="w-full max-w-sm flex flex-col items-center space-y-4">
-            <div 
-              className="relative w-full rounded-2xl overflow-hidden bg-black border border-zinc-300"
+          <div>
+            <div
+              className="relative overflow-hidden border border-ink/20 bg-ink"
               style={{
-                aspectRatio: room?.layout === '4-frames' ? '276 / 156' : room?.layout === '3-frames' ? '276 / 216' : '276 / 336'
+                aspectRatio: room.layout === '4-frames' ? '276 / 156' : room.layout === '3-frames' ? '276 / 216' : '276 / 336'
               }}
             >
               {cameraError ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-100 text-zinc-900">
-                  <Camera className="w-8 h-8 text-red-500 mb-2" />
-                  <p className="font-bold text-xs">Kamera Tidak Tersedia</p>
-                  <p className="text-[11px] text-zinc-500 mt-1">{cameraError}</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-paper px-8 text-center">
+                  <p className="font-display text-[14px] font-bold">Kamera tidak tersedia</p>
+                  <p className="text-[12px] leading-relaxed text-muted">{cameraError}</p>
                 </div>
               ) : (
                 <Webcam
                   ref={webcamRef}
                   audio={false}
-                  mirrored={true}
-                  forceScreenshotSourceSize={true}
+                  mirrored
+                  forceScreenshotSourceSize
                   screenshotFormat="image/jpeg"
                   screenshotQuality={0.8}
-                  videoConstraints={{ facingMode: "user", width: { ideal: 960 }, height: { ideal: 720 } }}
+                  videoConstraints={{ facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }}
                   onUserMedia={() => setCameraReady(true)}
                   onUserMediaError={(err) => { setCameraReady(false); setCameraError(typeof err === 'string' ? err : err.message || 'Error kamera'); }}
-                  className="w-full h-full object-cover" 
+                  className="h-full w-full object-cover"
                   style={{ filter: getFilterCSS(myData?.filter || 'normal') }}
                 />
               )}
 
               {!cameraReady && !cameraError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-900/80 text-center text-white">
-                  <Camera className="w-7 h-7 opacity-90" />
-                  <p className="font-bold text-xs">Izinkan akses kamera</p>
-                  <p className="text-[11px] text-zinc-300 max-w-[220px]">
-                    Klik “Izinkan” pada dialog browser di bagian atas layar. Tanpa izin, foto tidak bisa dimulai.
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/85 px-8 text-center text-paper">
+                  <p className="font-display text-[14px] font-bold">Izinkan akses kamera</p>
+                  <p className="text-[12px] leading-relaxed text-paper/70">
+                    Pilih “Izinkan” pada dialog browser untuk mulai.
                   </p>
                 </div>
               )}
 
-              {/* Countdown Numbers */}
               {countdown !== null && countdown > 0 && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <span className="text-7xl font-bold font-mono text-white">{countdown}</span>
+                <div className="absolute inset-0 grid place-items-center bg-ink/35">
+                  <span className="font-display text-[88px] font-bold leading-none text-paper">{countdown}</span>
                 </div>
               )}
 
-              {/* Flash Frame */}
-              {countdown === 0 && (
-                <div className="absolute inset-0 bg-white" />
-              )}
+              {countdown === 0 && <div className="absolute inset-0 bg-white" />}
 
-              {/* Pose Indicator */}
               {countdown !== null && (
-                <div className="absolute bottom-3 left-0 right-0 flex justify-center">
-                  <span className="bg-black/70 text-white text-[11px] font-mono font-bold px-2.5 py-1 rounded-md">
-                    Pose {(room.poseIndex || 0) + 1} / {getFrameCount(room?.layout)}
-                  </span>
+                <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+                  {Array.from({ length: poseTotal }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-1.5 w-5 ${i <= (room.poseIndex || 0) ? 'bg-paper' : 'bg-paper/30'}`}
+                      aria-hidden="true"
+                    />
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Status & Ready Button */}
+            {/* Peserta */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {[
+                { key: 'host', label: room.host?.name || 'Host', data: room.host },
+                { key: 'guest', label: room.guest?.name || 'Menunggu', data: room.guest },
+              ].map((p) => (
+                <div
+                  key={p.key}
+                  className={`flex items-center gap-2 border px-2.5 py-2 ${
+                    p.key === role ? 'border-ink/30' : 'border-line'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      !p.data?.connected ? 'bg-ink/20' : p.data?.ready ? 'bg-sage' : 'bg-ink/50'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-mono text-[10.5px] uppercase tracking-[0.06em]">
+                    {p.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
             {countdown === null && (
-              <div className="w-full space-y-2 text-center">
-                <p className="text-xs font-medium text-zinc-500">{statusText}</p>
-                
+              <div className="mt-6">
+                {!cameraError && (
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{statusText}</p>
+                )}
                 <button
                   onClick={toggleReady}
                   disabled={!otherData?.connected || Boolean(cameraError) || !cameraReady}
-                  className={`w-full h-12 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer ${
-                    !otherData?.connected || cameraError || !cameraReady
-                      ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
-                      : myData?.ready
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                        : 'bg-black hover:bg-zinc-800 text-white'
+                  className={`mt-3 flex h-12 w-full items-center justify-center gap-2 text-[13.5px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
+                    myData?.ready
+                      ? 'bg-sage text-ink hover:bg-sage/90'
+                      : 'bg-accent text-white shadow-[4px_4px_0_#2a251f] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f] disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0'
                   }`}
                 >
-                  {myData?.ready ? <Check className="w-4 h-4" /> : null}
-                  <span>{myData?.ready ? 'Kamu Sudah Siap' : 'Saya Siap Foto'}</span>
+                  {myData?.ready && <Check className="h-4 w-4" />}
+                  {myData?.ready ? 'Siap' : 'Saya siap foto'}
                 </button>
               </div>
             )}
@@ -880,78 +882,77 @@ export default function PhotoboothRoom({
         )}
       </main>
 
-      {/* Chat Drawer / Widget */}
+      {/* Obrolan */}
       <div className="fixed bottom-4 right-4 z-40">
         {isChatOpen ? (
-          <div className="w-72 h-80 bg-white rounded-xl border border-zinc-300 shadow-md flex flex-col overflow-hidden">
-            <div className="p-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-              <span className="text-xs font-bold text-zinc-800">Obrolan</span>
-              <button 
+          <div className="flex h-80 w-72 flex-col border border-ink bg-paper">
+            <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Obrolan</span>
+              <button
                 onClick={() => setIsChatOpen(false)}
-                className="text-zinc-400 hover:text-black p-0.5"
+                className="text-muted transition-colors hover:text-ink"
+                aria-label="Tutup obrolan"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
               {(!room.messages || room.messages.length === 0) && (
-                <div className="text-center py-8 text-xs text-zinc-400">
-                  Belum ada pesan.
-                </div>
+                <p className="py-8 text-center font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
+                  Belum ada pesan
+                </p>
               )}
 
               {room.messages?.map((msg, i) => {
                 const isMe = msg.senderId === userUid;
                 return (
                   <div key={i} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                    <div className={`px-3 py-1.5 rounded-lg text-xs font-medium max-w-[85%] ${
-                      isMe ? 'bg-black text-white' : 'bg-zinc-100 text-zinc-800'
+                    <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-snug ${
+                      isMe ? 'bg-ink text-paper' : 'border border-line bg-white text-ink'
                     }`}>
                       {msg.text}
                     </div>
-                    <span className="text-[9px] text-zinc-400 mt-0.5 capitalize">
-                      {msg.senderName || msg.role}
-                    </span>
                   </div>
                 );
               })}
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={sendMessage} className="p-2 border-t border-zinc-200 flex gap-1.5 bg-white">
+            <form onSubmit={sendMessage} className="flex gap-1.5 border-t border-line p-2">
               <input
                 type="text"
                 value={chatInput}
                 onChange={handleChatInputChange}
-                placeholder="Ketik pesan..."
-                className="flex-1 bg-zinc-50 rounded-lg px-2.5 py-1.5 text-xs border border-zinc-200 focus:outline-none focus:border-black"
+                placeholder="Ketik pesan"
+                className="h-9 flex-1 border border-line bg-white px-2.5 text-[12px] focus:border-ink focus:outline-none"
               />
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={!chatInput.trim()}
-                className="p-2 bg-black text-white rounded-lg disabled:opacity-40"
+                className="grid h-9 w-9 place-items-center bg-ink text-paper transition-colors hover:bg-ink/90 disabled:opacity-40"
+                aria-label="Kirim pesan"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="h-3.5 w-3.5" />
               </button>
             </form>
           </div>
         ) : (
           <button
             onClick={handleOpenChat}
-            className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center shadow-md relative"
-            title="Chat"
+            className="relative grid h-11 w-11 place-items-center bg-ink text-paper shadow-[3px_3px_0_rgba(42,37,31,0.25)] transition-colors hover:bg-ink/90"
+            title="Obrolan"
+            aria-label="Buka obrolan"
           >
-            <MessageSquare className="w-4 h-4" />
+            <MessageSquare className="h-4 w-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center bg-accent px-1 font-mono text-[9px] font-bold text-white">
                 {unreadCount}
               </span>
             )}
           </button>
         )}
       </div>
-
     </div>
   );
 }

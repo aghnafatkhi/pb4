@@ -309,7 +309,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             </button>
             <span className="font-display text-[15px] font-bold tracking-tight">Foto solo</span>
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {frames} tag
+              {frames} take
             </span>
           </div>
           <span className="font-mono text-[10.5px] text-muted">{userName}</span>
@@ -510,7 +510,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                   className="relative aspect-[4/3] flex-1 overflow-hidden border border-line bg-white"
                 >
                   {photos[i] ? (
-                    <img src={photos[i]} alt={`Tag ${i + 1}`} className="h-full w-full object-cover" />
+                    <img src={photos[i]} alt={`Take ${i + 1}`} className="h-full w-full object-cover" />
                   ) : (
                     <span className="grid h-full w-full place-items-center font-mono text-[10px] text-muted/50">
                       {i + 1}
@@ -546,11 +546,11 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               disabled={!cameraReady || Boolean(cameraError) || isShooting}
               className="mt-7 w-full bg-accent px-6 py-3.5 text-[14px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0"
             >
-              {isShooting ? `Tag ${Math.min(photos.length + 1, frames)} dari ${frames}` : `Mulai · ${frames} tag`}
+              {isShooting ? `Take ${Math.min(photos.length + 1, frames)} dari ${frames}` : `Mulai · ${frames} take`}
             </button>
 
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-              Hitung mundur 3 detik per tag
+              Hitung mundur 3 detik per take
             </p>
           </div>
         )}

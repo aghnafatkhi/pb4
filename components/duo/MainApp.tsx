@@ -21,14 +21,14 @@ import { getLocalUid, getLocalName, timestampToMillis, playNotificationSound, RO
 import { Check, Copy, Pencil, Trash2, X } from 'lucide-react';
 
 const SOLO_PAPERS = [
-  { id: '2-frames' as const, label: '2 tag', note: 'vertikal', height: 62, width: 44 },
-  { id: '4-frames' as const, label: '4 tag', note: 'grid 2×2', height: 44, width: 62 },
+  { id: '2-frames' as const, label: '2 take', note: 'vertikal', height: 62, width: 44 },
+  { id: '4-frames' as const, label: '4 take', note: 'grid 2×2', height: 44, width: 62 },
 ];
 
 const DUO_LAYOUTS = [
-  { id: '2-frames' as const, label: '2 tag' },
-  { id: '3-frames' as const, label: '3 tag' },
-  { id: '4-frames' as const, label: '4 tag' },
+  { id: '2-frames' as const, label: '2 take' },
+  { id: '3-frames' as const, label: '3 take' },
+  { id: '4-frames' as const, label: '4 take' },
 ];
 
 export default function MainApp({ user }: { user: { uid: string } }) {
@@ -890,7 +890,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
               </div>
             ) : (
               <div className="mt-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Jumlah tag</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Jumlah take</p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {DUO_LAYOUTS.map((layout) => {
                     const active = selectedLayout === layout.id;

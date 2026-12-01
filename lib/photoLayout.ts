@@ -22,31 +22,67 @@ export interface PhotoSlot {
 
 export function getPhotoSlots(layout?: string | null): PhotoSlot[] {
   const frames = getFrameCount(layout);
-  const totalGaps = FRAME_GAP * (frames - 1);
-  const rowHeight = (CANVAS_HEIGHT - PADDING_TOP - PADDING_BOTTOM - totalGaps) / frames;
-  const photoWidth = (CANVAS_WIDTH - PADDING_X * 2) / 2;
+  const gap = FRAME_GAP;
+  const areaHeight = CANVAS_HEIGHT - PADDING_BOTTOM;
+  // Jarak luar dan jarak dalam dibuat sama supaya grid terlihat seimbang.
+  const cellWidth = (CANVAS_WIDTH - gap * 3) / 2;
+  const cellHeight = (areaHeight - gap * (frames + 1)) / frames;
 
   const slots: PhotoSlot[] = [];
   for (let i = 0; i < frames; i++) {
-    const y = PADDING_TOP + i * (rowHeight + FRAME_GAP);
+    const y = gap + i * (cellHeight + gap);
     slots.push({
       id: `left-${i}`,
-      x: PADDING_X,
+      x: gap,
       y,
-      width: photoWidth,
-      height: rowHeight,
+      width: cellWidth,
+      height: cellHeight,
       label: `FOTO ${i + 1} (HOST)`,
     });
     slots.push({
       id: `right-${i}`,
-      x: PADDING_X + photoWidth,
+      x: gap + cellWidth + gap,
       y,
-      width: photoWidth,
-      height: rowHeight,
+      width: cellWidth,
+      height: cellHeight,
       label: `FOTO ${i + 1} (GUEST)`,
     });
   }
   return slots;
+}
+
+export interface GridCell {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Grid foto dengan jarak seragam: margin luar sama besar dengan jarak antar foto,
+ * jadi tidak ada celah besar di tengah sementara pinggirnya sempit.
+ */
+export function computeGrid(
+  width: number,
+  areaHeight: number,
+  columns: number,
+  rows: number,
+  gap: number
+): GridCell[] {
+  const cellWidth = (width - gap * (columns + 1)) / columns;
+  const cellHeight = (areaHeight - gap * (rows + 1)) / rows;
+  const cells: GridCell[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < columns; col++) {
+      cells.push({
+        x: gap + col * (cellWidth + gap),
+        y: gap + row * (cellHeight + gap),
+        width: cellWidth,
+        height: cellHeight,
+      });
+    }
+  }
+  return cells;
 }
 
 // Solo prints use real photo paper sizes so faces keep their 4:3 camera shape:

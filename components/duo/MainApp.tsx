@@ -719,6 +719,15 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   });
 
   const onlineCount = friendRows.filter((row) => row.isOnline || row.isInBooth).length;
+  const takeValue = Number(selectedLayout.charAt(0));
+  const previewCols = boothMode === 'duo' ? 2 : takeValue === 4 ? 2 : 1;
+  const previewRows = boothMode === 'duo' ? takeValue : 2;
+  const PREVIEW_GAP = 6;
+  const PREVIEW_HEIGHT = 128;
+  const previewCellH = (PREVIEW_HEIGHT - PREVIEW_GAP * (previewRows - 1)) / previewRows;
+  const previewCellW = (previewCellH * 4) / 3;
+  const previewWidth = previewCols * previewCellW + PREVIEW_GAP * (previewCols - 1);
+  const previewCount = previewCols * previewRows;
   const takeOptions = boothMode === 'solo' ? ['2-frames', '4-frames'] : ['2-frames', '3-frames', '4-frames'];
   const takeCount = (id: string) => Number(id.charAt(0));
 
@@ -820,12 +829,33 @@ export default function MainApp({ user }: { user: { uid: string } }) {
             <p className="mt-4 text-[13px] text-[#6F6F6F]">Pilih mode, lalu mulai sesi.</p>
 
             <div className="relative mt-6 h-[200px] overflow-hidden rounded bg-[#0A0A0A]">
-              <div className="flex h-full items-center justify-center gap-2" aria-hidden="true">
-                <span className="h-[104px] w-[136px] rounded-sm bg-[linear-gradient(160deg,#EDEDED,#C9C9C9)]" />
-                <span className="h-[104px] w-[136px] rounded-sm bg-[linear-gradient(160deg,#DCDCDC,#AEAEAE)]" />
+              <div className="flex h-full items-center justify-center" aria-hidden="true">
+                <div
+                  key={`${boothMode}-${selectedLayout}`}
+                  className="app-fade grid"
+                  style={{
+                    gridTemplateColumns: `repeat(${previewCols}, ${previewCellW}px)`,
+                    gap: PREVIEW_GAP,
+                    width: previewWidth,
+                  }}
+                >
+                  {Array.from({ length: previewCount }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="block rounded-[2px]"
+                      style={{
+                        height: previewCellH,
+                        background:
+                          i % 2 === 0
+                            ? 'linear-gradient(160deg,#EDEDED,#C9C9C9)'
+                            : 'linear-gradient(160deg,#DCDCDC,#AEAEAE)',
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
               <span className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8F8F8F]">
-                Pratinjau hasil
+                Pratinjau · {takeValue} take · {boothMode === 'duo' ? 'duo' : 'solo'}
               </span>
             </div>
 

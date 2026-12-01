@@ -6,6 +6,7 @@ import { ArrowLeft, Download, RefreshCcw } from 'lucide-react';
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
+  computeGrid,
   getSoloPaper,
   type FrameLayout,
 } from '@/lib/photoLayout';
@@ -123,27 +124,40 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
       Promise.all(layerUrls.map((url) => (url ? loadImage(url, imageCacheRef.current) : Promise.resolve(null)))),
     ]);
 
-    const drawContain = (img: HTMLImageElement, x: number, y: number, w: number, h: number) => {
+    // Isi penuh tiap sel (crop tengah, sedikit ke atas supaya wajah tidak terpotong),
+    // supaya jarak antar foto seragam dan tidak ada celah menganggur di tengah.
+    const drawCover = (img: HTMLImageElement, x: number, y: number, w: number, h: number) => {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const scale = Math.min(w / img.width, h / img.height);
-      const drawWidth = img.width * scale;
-      const drawHeight = img.height * scale;
-      ctx.drawImage(img, x + (w - drawWidth) / 2, y + (h - drawHeight) / 2, drawWidth, drawHeight);
+      const imgRatio = img.width / img.height;
+      const targetRatio = w / h;
+      let sx = 0;
+      let sy = 0;
+      let sw = img.width;
+      let sh = img.height;
+      if (imgRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) * 0.35;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     };
 
-    const contentWidth = canvas.width - paper.padding * 2;
-    const contentHeight = canvas.height - paper.padding - paper.footer;
-    const cellWidth = (contentWidth - paper.gap * (paper.columns - 1)) / paper.columns;
-    const cellHeight = (contentHeight - paper.gap * (paper.rows - 1)) / paper.rows;
+    const cells = computeGrid(
+      canvas.width,
+      canvas.height - paper.footer,
+      paper.columns,
+      paper.rows,
+      paper.gap
+    );
 
     ctx.filter = getFilterCSS(filterId);
     photoImgs.slice(0, frames).forEach((img, i) => {
       if (!img) return;
-      const col = i % paper.columns;
-      const row = Math.floor(i / paper.columns);
-      const x = paper.padding + col * (cellWidth + paper.gap);
-      const y = paper.padding + row * (cellHeight + paper.gap);
-      drawContain(img, x, y, cellWidth, cellHeight);
+      const cell = cells[i];
+      if (!cell) return;
+      drawCover(img, cell.x, cell.y, cell.width, cell.height);
     });
     ctx.filter = 'none';
 
@@ -503,7 +517,10 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               )}
             </div>
 
-            <div className="mt-3 flex gap-1.5">
+            <div
+              className="mt-3 grid gap-1.5"
+              style={{ gridTemplateColumns: `repeat(${paper.columns}, minmax(0, 1fr))` }}
+            >
               {Array.from({ length: frames }).map((_, i) => (
                 <div key={i} className="relative aspect-[4/3] flex-1 overflow-hidden rounded border border-[#E4E4E4] bg-[#F4F4F4]">
                   {photos[i] ? (

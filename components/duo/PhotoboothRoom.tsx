@@ -14,7 +14,7 @@ import {
   where,
   arrayUnion,
 } from '@/lib/store';
-import { FRAME_GAP, PADDING_BOTTOM, PADDING_TOP, PADDING_X, getFrameCount } from '@/lib/photoLayout';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, FRAME_GAP, PADDING_BOTTOM, computeGrid, getFrameCount } from '@/lib/photoLayout';
 import { PRESET_OVERLAYS } from '@/lib/templates';
 import { filterOptions, getFilterCSS, swatchTextColor } from '@/lib/photoFilters';
 import { compressScreenshot } from '@/lib/imageUtils';
@@ -303,26 +303,26 @@ export default function PhotoboothRoom({
          const guestFilter = currentRoom.guest.filter || 'normal';
          
          const gap = FRAME_GAP;
-         const totalGaps = gap * (framesCount - 1);
-         const paddingX = PADDING_X;
-         const paddingTop = PADDING_TOP;
-         const paddingBottom = PADDING_BOTTOM;
-         
-         const availableHeight = canvas.height - paddingTop - paddingBottom - totalGaps;
-         const rowHeight = availableHeight / framesCount;
-         const photoWidth = (canvas.width - (paddingX * 2)) / 2;
-         
+         const cells = computeGrid(
+             canvas.width,
+             canvas.height - PADDING_BOTTOM,
+             2,
+             framesCount,
+             gap
+         );
+
          for (let i = 0; i < framesCount; i++) {
-             const y = paddingTop + i * (rowHeight + gap);
-             
+             const hostCell = cells[i * 2];
+             const guestCell = cells[i * 2 + 1];
+
              const hostImg = hostImgs[i];
              const guestImg = guestImgs[i];
 
              ctx.filter = getFilterCSS(hostFilter);
-             if (hostImg) drawCover(hostImg, paddingX,  y, photoWidth, rowHeight);
-             
+             if (hostImg && hostCell) drawCover(hostImg, hostCell.x, hostCell.y, hostCell.width, hostCell.height);
+
              ctx.filter = getFilterCSS(guestFilter);
-             if (guestImg) drawCover(guestImg, paddingX + photoWidth, y, photoWidth, rowHeight);
+             if (guestImg && guestCell) drawCover(guestImg, guestCell.x, guestCell.y, guestCell.width, guestCell.height);
          }
 
          ctx.filter = 'none';

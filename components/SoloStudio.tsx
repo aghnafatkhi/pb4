@@ -16,10 +16,9 @@ import SupportCard from './SupportCard';
 
 const BASE_COLORS = [
   { hex: '#ffffff', label: 'Putih' },
-  { hex: '#000000', label: 'Hitam' },
-  { hex: '#f3eee3', label: 'Krem' },
-  { hex: '#dbe0cf', label: 'Sage' },
-  { hex: '#e8dfca', label: 'Pasir' },
+  { hex: '#f4f4f4', label: 'Abu terang' },
+  { hex: '#6f6f6f', label: 'Abu' },
+  { hex: '#0a0a0a', label: 'Hitam' },
 ];
 
 const COUNTDOWN_SECONDS = 3;
@@ -149,8 +148,8 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.filter = 'none';
 
     const baseLower = String(baseColor).toLowerCase();
-    const textColor = baseLower === '#000000' ? '#ffffff' : '#2a251f';
-    const subColor = baseLower === '#000000' ? '#a1a1aa' : '#6e675c';
+    const textColor = baseLower === '#000000' || baseLower === '#0a0a0a' ? '#ffffff' : '#0a0a0a';
+    const subColor = baseLower === '#000000' || baseLower === '#0a0a0a' ? '#a0a0a0' : '#6f6f6f';
 
     const dateStr = (() => {
       if (/^\d{4}-\d{2}-\d{2}$/.test(footerDate)) {
@@ -295,31 +294,53 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     setSupportVisible(true);
   };
 
+  const filterChips = (
+    <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+      {filterOptions.map((f) => {
+        const active = filterId === f.id;
+        return (
+          <button
+            key={f.id}
+            onClick={() => setFilterId(f.id)}
+            aria-pressed={active}
+            disabled={isShooting}
+            className={`h-10 shrink-0 rounded border px-3 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+              active
+                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+            }`}
+          >
+            {f.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-14 w-full max-w-[440px] items-center justify-between px-5">
+    <div className="flex min-h-screen flex-col bg-white text-[#0A0A0A]">
+      <header className="border-b border-[#E4E4E4]">
+        <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
             <button
               onClick={onExit}
-              className="-ml-1 p-1 text-muted transition-colors hover:text-ink"
+              className="-ml-1 p-1 text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
               aria-label="Kembali ke studio"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <span className="font-display text-[15px] font-bold tracking-tight">Foto solo</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {frames} take
-            </span>
+            <span className="text-[18px] font-semibold">Foto solo</span>
           </div>
-          <span className="font-mono text-[10.5px] text-muted">{userName}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F6F6F]">
+            {frames} take
+          </span>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[440px] flex-1 px-5 pb-16 pt-6">
+      <main className="mx-auto w-full max-w-[430px] flex-1 px-5 pb-16 pt-6">
         {phase === 'result' ? (
           <div>
-            <div className="border border-ink/20 bg-white p-2.5 shadow-[0_24px_50px_-30px_rgba(42,37,31,0.5)]">
+            <div className="rounded border border-[#E4E4E4] bg-white p-3">
               <canvas
                 ref={canvasRef}
                 className="block w-full"
@@ -327,109 +348,88 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               />
             </div>
 
-            <div className="mt-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Filter</p>
-              <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1">
-                {filterOptions.map((f) => (
+            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Filter</p>
+            {filterChips}
+
+            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Warna kertas</p>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {[
+                ...BASE_COLORS.map((c) => ({ id: c.hex, hex: c.hex, label: undefined as string | undefined, preset: undefined })),
+                ...PRESET_OVERLAYS.map((p) => ({ id: p.id, hex: p.hex, label: p.label, preset: p })),
+              ].map((bg) => {
+                const active = themeHex === bg.hex;
+                return (
                   <button
-                    key={f.id}
-                    onClick={() => setFilterId(f.id)}
-                    aria-pressed={filterId === f.id}
-                    className={`shrink-0 border px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-colors ${
-                      filterId === f.id
-                        ? 'border-ink bg-ink text-paper'
-                        : 'border-line text-muted hover:border-ink/50 hover:text-ink'
+                    key={bg.id}
+                    onClick={() => setThemeHex(bg.hex)}
+                    aria-pressed={active}
+                    title={bg.preset?.name || bg.hex}
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded border transition-colors ${
+                      active ? 'border-[#0A0A0A] ring-1 ring-[#0A0A0A]' : 'border-[#E4E4E4] hover:border-[#0A0A0A]'
                     }`}
+                    style={{
+                      backgroundColor: bg.preset?.baseColor || bg.hex,
+                      backgroundImage:
+                        bg.preset?.gradient?.enabled
+                          ? `linear-gradient(${gradientDirection(bg.preset.gradient.direction)}, ${bg.preset.baseColor}, ${bg.preset.gradient.color2})`
+                          : undefined,
+                    }}
                   >
-                    {f.name}
+                    {bg.label ? (
+                      <span
+                        className="text-[7.5px] font-bold uppercase leading-none tracking-wide"
+                        style={{ color: swatchTextColor(bg.preset?.baseColor || bg.hex) }}
+                      >
+                        {bg.label.slice(0, 4)}
+                      </span>
+                    ) : null}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            <div className="mt-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Warna kertas</p>
-              <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
-                {[
-                  ...BASE_COLORS.map((c) => ({ id: c.hex, hex: c.hex, label: undefined as string | undefined, preset: undefined })),
-                  ...PRESET_OVERLAYS.map((p) => ({ id: p.id, hex: p.hex, label: p.label, preset: p })),
-                ].map((bg) => {
-                  const active = themeHex === bg.hex;
-                  return (
-                    <button
-                      key={bg.id}
-                      onClick={() => setThemeHex(bg.hex)}
-                      aria-pressed={active}
-                      title={bg.preset?.name || bg.hex}
-                      className={`grid h-8 w-8 shrink-0 place-items-center border transition-transform ${
-                        active ? 'border-ink ring-1 ring-ink' : 'border-line hover:-translate-y-0.5'
-                      }`}
-                      style={{
-                        backgroundColor: bg.preset?.baseColor || bg.hex,
-                        backgroundImage:
-                          bg.preset?.gradient?.enabled
-                            ? `linear-gradient(${gradientDirection(bg.preset.gradient.direction)}, ${bg.preset.baseColor}, ${bg.preset.gradient.color2})`
-                            : undefined,
-                      }}
-                    >
-                      {bg.label ? (
-                        <span
-                          className="text-[7.5px] font-bold uppercase leading-none tracking-wide"
-                          style={{ color: swatchTextColor(bg.preset?.baseColor || bg.hex) }}
-                        >
-                          {bg.label.slice(0, 4)}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="mt-5 flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Teks di bawah foto</p>
+              <label className="flex cursor-pointer select-none items-center gap-1.5 text-[11px] text-[#6F6F6F]">
+                <input
+                  type="checkbox"
+                  checked={showFooterDate}
+                  onChange={(e) => setShowFooterDate(e.target.checked)}
+                  className="h-3 w-3 accent-[#0A0A0A]"
+                />
+                Tanggal
+              </label>
             </div>
-
-            <div className="mt-5 border-t border-line pt-4">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Teks di bawah foto</p>
-                <label className="flex cursor-pointer select-none items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                  <input
-                    type="checkbox"
-                    checked={showFooterDate}
-                    onChange={(e) => setShowFooterDate(e.target.checked)}
-                    className="h-3 w-3 accent-[#2a251f]"
-                  />
-                  Tanggal
-                </label>
-              </div>
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={footerName}
-                  onChange={(e) => setFooterName(e.target.value.slice(0, 28))}
-                  placeholder="Nama"
-                  aria-label="Nama pada foto"
-                  className="h-10 border border-line bg-white px-3 text-[12.5px] focus:border-ink focus:outline-none"
-                />
-                <input
-                  type="date"
-                  value={footerDate}
-                  disabled={!showFooterDate}
-                  onChange={(e) => setFooterDate(e.target.value)}
-                  aria-label="Tanggal pada foto"
-                  className="h-10 border border-line bg-white px-3 text-[12.5px] focus:border-ink focus:outline-none disabled:opacity-40"
-                />
-              </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={footerName}
+                onChange={(e) => setFooterName(e.target.value.slice(0, 28))}
+                placeholder="Nama"
+                aria-label="Nama pada foto"
+                className="h-10 rounded border border-[#E4E4E4] px-3 text-[12.5px] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
+              />
+              <input
+                type="date"
+                value={footerDate}
+                disabled={!showFooterDate}
+                onChange={(e) => setFooterDate(e.target.value)}
+                aria-label="Tanggal pada foto"
+                className="h-10 rounded border border-[#E4E4E4] px-3 text-[12.5px] focus:border-[#0A0A0A] focus:outline-none disabled:opacity-40"
+              />
             </div>
 
             <div className="mt-6 flex gap-2">
               <button
                 onClick={downloadPhoto}
-                className="flex h-12 flex-1 items-center justify-center gap-2 bg-accent text-[13.5px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f]"
+                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-colors hover:bg-[#1A1A1A]"
               >
                 <Download className="h-4 w-4" />
-                Unduh foto
+                Unduh
               </button>
               <button
                 onClick={retake}
-                className="flex h-12 items-center justify-center gap-1.5 border border-ink px-4 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-paper"
+                className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded border border-[#0A0A0A] text-[13px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white"
               >
                 <RefreshCcw className="h-3.5 w-3.5" />
                 Ulang
@@ -442,17 +442,15 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               </div>
             )}
 
-            <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-              Diproses di perangkat ini
-            </p>
+            <p className="mt-5 text-[11px] text-[#6F6F6F]">Diproses di perangkat ini</p>
           </div>
         ) : (
           <div>
-            <div className="relative overflow-hidden border border-ink/20 bg-ink" style={{ aspectRatio: '4 / 3' }}>
+            <div className="relative overflow-hidden rounded bg-[#0A0A0A]" style={{ aspectRatio: '4 / 3' }}>
               {cameraError ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-paper px-8 text-center">
-                  <p className="font-display text-[14px] font-bold">Kamera tidak tersedia</p>
-                  <p className="text-[12px] leading-relaxed text-muted">{cameraError}</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0A0A0A] px-8 text-center">
+                  <p className="text-[14px] font-semibold text-white">Kamera tidak tersedia</p>
+                  <p className="text-[12px] leading-relaxed text-[#A0A0A0]">{cameraError}</p>
                 </div>
               ) : (
                 <Webcam
@@ -474,17 +472,17 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               )}
 
               {!cameraReady && !cameraError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/85 px-8 text-center text-paper">
-                  <p className="font-display text-[14px] font-bold">Izinkan akses kamera</p>
-                  <p className="text-[12px] leading-relaxed text-paper/70">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0A0A0A] px-8 text-center">
+                  <p className="text-[14px] font-semibold text-white">Izinkan akses kamera</p>
+                  <p className="text-[12px] leading-relaxed text-[#A0A0A0]">
                     Pilih “Izinkan” pada dialog browser untuk mulai.
                   </p>
                 </div>
               )}
 
               {countdown !== null && countdown > 0 && (
-                <div className="absolute inset-0 grid place-items-center bg-ink/35">
-                  <span className="font-display text-[88px] font-bold leading-none text-paper">{countdown}</span>
+                <div className="absolute inset-0 grid place-items-center bg-black/30">
+                  <span className="text-[96px] font-semibold leading-none text-white">{countdown}</span>
                 </div>
               )}
 
@@ -495,7 +493,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
                   {Array.from({ length: frames }).map((_, i) => (
                     <span
                       key={i}
-                      className={`h-1.5 w-5 ${i < photos.length ? 'bg-paper' : 'bg-paper/30'}`}
+                      className={`h-[3px] w-6 ${i < photos.length ? 'bg-white' : 'bg-white/25'}`}
                       aria-hidden="true"
                     />
                   ))}
@@ -505,14 +503,11 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
 
             <div className="mt-3 flex gap-1.5">
               {Array.from({ length: frames }).map((_, i) => (
-                <div
-                  key={i}
-                  className="relative aspect-[4/3] flex-1 overflow-hidden border border-line bg-white"
-                >
+                <div key={i} className="relative aspect-[4/3] flex-1 overflow-hidden rounded border border-[#E4E4E4] bg-[#F4F4F4]">
                   {photos[i] ? (
                     <img src={photos[i]} alt={`Take ${i + 1}`} className="h-full w-full object-cover" />
                   ) : (
-                    <span className="grid h-full w-full place-items-center font-mono text-[10px] text-muted/50">
+                    <span className="grid h-full w-full place-items-center text-[11px] font-semibold text-[#A0A0A0]">
                       {i + 1}
                     </span>
                   )}
@@ -520,38 +515,18 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
               ))}
             </div>
 
-            <div className="mt-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Filter</p>
-              <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1">
-                {filterOptions.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setFilterId(f.id)}
-                    aria-pressed={filterId === f.id}
-                    disabled={isShooting}
-                    className={`shrink-0 border px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${
-                      filterId === f.id
-                        ? 'border-ink bg-ink text-paper'
-                        : 'border-line text-muted hover:border-ink/50 hover:text-ink'
-                    }`}
-                  >
-                    {f.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Filter</p>
+            {filterChips}
 
             <button
               onClick={startShoot}
               disabled={!cameraReady || Boolean(cameraError) || isShooting}
-              className="mt-7 w-full bg-accent px-6 py-3.5 text-[14px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0"
+              className="mt-7 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isShooting ? `Take ${Math.min(photos.length + 1, frames)} dari ${frames}` : `Mulai · ${frames} take`}
             </button>
 
-            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-              Hitung mundur 3 detik per take
-            </p>
+            <p className="mt-3 text-center text-[11px] text-[#6F6F6F]">Hitung mundur 3 detik per take</p>
           </div>
         )}
       </main>

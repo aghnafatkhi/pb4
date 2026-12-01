@@ -43,6 +43,11 @@
     color: #fff;
   }
 
+  /* Studio memakai latar putih bersih tanpa butiran film */
+  body.no-grain::before {
+    content: none;
+  }
+
   /* Scrollbar custom */
   * {
     scrollbar-width: thin;

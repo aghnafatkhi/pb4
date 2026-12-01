@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   db,
   doc,
@@ -17,19 +17,13 @@ import { generateRoomCode } from '@/lib/utils';
 import SoloStudio from '@/components/SoloStudio';
 import PhotoboothRoom from './PhotoboothRoom';
 import { FriendItem, IncomingInvite } from './types';
-import { getLocalUid, getLocalName, timestampToMillis, playNotificationSound, ROOM_TTL_MS } from './shared';
+import { getLocalName, timestampToMillis, playNotificationSound, ROOM_TTL_MS } from './shared';
 import { Check, Copy, Pencil, Trash2, X } from 'lucide-react';
 
-const SOLO_PAPERS = [
-  { id: '2-frames' as const, label: '2 take', note: 'vertikal', height: 62, width: 44 },
-  { id: '4-frames' as const, label: '4 take', note: 'grid 2×2', height: 44, width: 62 },
-];
-
-const DUO_LAYOUTS = [
-  { id: '2-frames' as const, label: '2 take' },
-  { id: '3-frames' as const, label: '3 take' },
-  { id: '4-frames' as const, label: '4 take' },
-];
+const INK = '#0A0A0A';
+const GRAY = '#6F6F6F';
+const LINE = '#E4E4E4';
+const SOFT = '#F4F4F4';
 
 export default function MainApp({ user }: { user: { uid: string } }) {
   const [roomCode, setRoomCode] = useState('');
@@ -37,11 +31,12 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   const [joinInput, setJoinInput] = useState('');
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
-  const [selectedLayout, setSelectedLayout] = useState<'2-frames' | '3-frames' | '4-frames'>('3-frames');
-  const [boothMode, setBoothMode] = useState<'solo' | 'duo'>('duo');
+  const [selectedLayout, setSelectedLayout] = useState<'2-frames' | '3-frames' | '4-frames'>('2-frames');
+  const [boothMode, setBoothMode] = useState<'solo' | 'duo'>('solo');
   const [soloActive, setSoloActive] = useState(false);
+  const [view, setView] = useState<'home' | 'friends'>('home');
+  const [joinOpen, setJoinOpen] = useState(false);
 
-  // Solo only prints 2R (2 poses) or 4R (4 poses in a 2x2 grid).
   const switchMode = (next: 'solo' | 'duo') => {
     setBoothMode(next);
     if (next === 'solo' && selectedLayout === '3-frames') {
@@ -68,7 +63,6 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   const [pasteLinkInput, setPasteLinkInput] = useState('');
   const [linkAddError, setLinkAddError] = useState('');
   const [linkAddSuccess, setLinkAddSuccess] = useState('');
-  const [activeTab, setActiveTab] = useState<'booth' | 'friends'>('booth');
   const [incomingInvite, setIncomingInvite] = useState<IncomingInvite | null>(null);
   const [pendingFriendModal, setPendingFriendModal] = useState<{ uid: string; name: string } | null>(null);
   const [sendingInviteTo, setSendingInviteTo] = useState<string | null>(null);
@@ -141,7 +135,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
         setSoloActive(true);
       } else if (mode === 'duo') {
         setBoothMode('duo');
-        setActiveTab('booth');
+        setView('home');
       }
     }, 0);
   }, []);
@@ -295,7 +289,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
     }).catch(() => {});
 
     setPendingFriendModal(null);
-    setActiveTab('friends');
+    setView('friends');
     setLinkAddSuccess(`Berhasil menambahkan ${target.name}!`);
 
     if (typeof window !== 'undefined') {
@@ -723,16 +717,54 @@ export default function MainApp({ user }: { user: { uid: string } }) {
     };
   });
 
+  const onlineCount = friendRows.filter((row) => row.isOnline || row.isInBooth).length;
+  const takeOptions = boothMode === 'solo' ? ['2-frames', '4-frames'] : ['2-frames', '3-frames', '4-frames'];
+  const takeCount = (id: string) => Number(id.charAt(0));
+
+  const segmented = (
+    <div className="flex h-12 w-full items-center rounded bg-[#F4F4F4] p-0.5">
+      {(['solo', 'duo'] as const).map((mode) => {
+        const active = boothMode === mode;
+        return (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => switchMode(mode)}
+            aria-pressed={active}
+            className={`h-full flex-1 rounded text-[13px] font-semibold transition-colors ${
+              active ? 'bg-[#0A0A0A] text-white' : 'text-[#6F6F6F]'
+            }`}
+          >
+            {mode === 'solo' ? 'Solo' : 'Duo'}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-14 w-full max-w-[460px] items-center justify-between px-5">
-          <div className="flex items-center gap-2">
-            <span className="grid h-6 w-6 place-items-center bg-ink font-display text-[12px] font-bold leading-none text-paper">
-              F
-            </span>
-            <span className="font-display text-[15px] font-bold tracking-tight">Fotoyuk</span>
-          </div>
+    <div className="min-h-screen bg-white text-[#0A0A0A]">
+      <header className="border-b border-[#E4E4E4]">
+        <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-5">
+          {view === 'friends' ? (
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => setView('home')}
+                className="-ml-1 p-1 text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
+                aria-label="Kembali"
+              >
+                <span className="text-[18px] leading-none">←</span>
+              </button>
+              <span className="text-[15px] font-semibold">Friend list</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="grid h-6 w-6 place-items-center bg-[#0A0A0A] text-[12px] font-bold leading-none text-white">
+                F
+              </span>
+              <span className="text-[15px] font-semibold tracking-tight">Fotoyuk</span>
+            </div>
+          )}
 
           {isEditingName ? (
             <div className="flex items-center gap-1">
@@ -744,15 +776,15 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                   if (e.key === 'Enter') void saveUserName();
                   if (e.key === 'Escape') setIsEditingName(false);
                 }}
-                className="h-7 w-28 border-b border-ink bg-transparent px-1 font-mono text-[11px] focus:outline-none"
+                className="h-7 w-28 border-b border-[#0A0A0A] bg-transparent px-1 text-[12px] focus:outline-none"
                 maxLength={20}
                 autoFocus
                 aria-label="Nama tampilan"
               />
-              <button onClick={saveUserName} className="p-1 text-ink hover:text-accent" aria-label="Simpan nama">
+              <button onClick={saveUserName} className="p-1 text-[#0A0A0A] hover:text-[#6F6F6F]" aria-label="Simpan nama">
                 <Check className="h-3.5 w-3.5" />
               </button>
-              <button onClick={() => setIsEditingName(false)} className="p-1 text-muted hover:text-ink" aria-label="Batal ganti nama">
+              <button onClick={() => setIsEditingName(false)} className="p-1 text-[#6F6F6F]" aria-label="Batal ganti nama">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -762,7 +794,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                 setTempName(userName);
                 setIsEditingName(true);
               }}
-              className="group -my-1.5 flex items-center gap-1.5 py-1.5 font-mono text-[11px] text-muted transition-colors hover:text-ink"
+              className="group -my-1.5 flex items-center gap-1.5 py-1.5 text-[11px] text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
               title="Ganti nama"
             >
               <span>{userName}</span>
@@ -772,245 +804,120 @@ export default function MainApp({ user }: { user: { uid: string } }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[460px] px-5 pb-20 pt-6">
-        <nav className="flex gap-7 border-b border-line font-mono text-[11px] uppercase tracking-[0.14em]" aria-label="Bagian studio">
-          <button
-            onClick={() => setActiveTab('booth')}
-            className={`-mb-px border-b-2 pb-2.5 transition-colors ${
-              activeTab === 'booth' ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            Foto
-          </button>
-          <button
-            onClick={() => setActiveTab('friends')}
-            className={`-mb-px border-b-2 pb-2.5 transition-colors ${
-              activeTab === 'friends' ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            Friend list{friends.length > 0 ? ` · ${friends.length}` : ''}
-          </button>
-        </nav>
-
-        {activeTab === 'booth' ? (
+      <main className="mx-auto w-full max-w-[430px] px-5 pb-20 pt-7">
+        {view === 'home' ? (
           <div>
-            <h1 className="mt-6 font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">
-              Solo atau duo?
-            </h1>
+            <h1 className="text-[40px] font-semibold leading-none tracking-[-0.02em]">Mulai foto</h1>
+            <p className="mt-4 text-[13px] text-[#6F6F6F]">Pilih mode, lalu mulai sesi.</p>
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="relative mt-6 h-[200px] overflow-hidden rounded bg-[#0A0A0A]">
+              <div className="flex h-full items-center justify-center gap-2" aria-hidden="true">
+                <span className="h-[104px] w-[136px] rounded-sm bg-[#F4F4F4]" />
+                <span className="h-[104px] w-[136px] rounded-sm bg-[#DCDCDC]" />
+              </div>
+              <span className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8F8F8F]">
+                Pratinjau hasil
+              </span>
+            </div>
+
+            <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Mode</p>
+            <div className="mt-3">{segmented}</div>
+
+            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Jumlah take</p>
+            <div className="mt-3 flex gap-2">
+              {takeOptions.map((option) => {
+                const active = selectedLayout === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setSelectedLayout(option as typeof selectedLayout)}
+                    aria-pressed={active}
+                    className={`h-11 flex-1 rounded border text-[13px] font-semibold transition-colors ${
+                      active
+                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                        : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                    }`}
+                  >
+                    {takeCount(option)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 border-t border-[#E4E4E4]">
               <button
-                type="button"
-                onClick={() => switchMode('solo')}
-                aria-pressed={boothMode === 'solo'}
-                className={`border p-3 text-left transition-colors ${
-                  boothMode === 'solo' ? 'border-ink bg-white' : 'border-line hover:border-ink/40'
-                }`}
+                onClick={() => setView('friends')}
+                className="flex w-full items-center justify-between py-4 text-left"
               >
-                <span className="flex h-[86px] items-center justify-center" aria-hidden="true">
-                  <span className="block border border-ink/25 bg-paper p-1">
-                    <span className="block h-5 w-9 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
-                    <span className="mt-1 block h-5 w-9 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
+                <span>
+                  <span className="block text-[18px] font-semibold">Friend list</span>
+                  <span className="mt-0.5 block text-[11px] text-[#6F6F6F]">
+                    {friends.length === 0
+                      ? 'Belum ada teman'
+                      : `${onlineCount} dari ${friends.length} online`}
                   </span>
                 </span>
-                <span className="mt-2 block font-display text-[15px] font-bold">Solo</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => switchMode('duo')}
-                aria-pressed={boothMode === 'duo'}
-                className={`border p-3 text-left transition-colors ${
-                  boothMode === 'duo' ? 'border-ink bg-white' : 'border-line hover:border-ink/40'
-                }`}
-              >
-                <span className="flex h-[86px] items-center justify-center" aria-hidden="true">
-                  <span className="flex gap-1 border border-ink/25 bg-paper p-1">
-                    <span className="block space-y-1">
-                      {[0, 1, 2].map((i) => (
-                        <span
-                          key={i}
-                          className={`block h-4 w-6 ${i % 2 === 0 ? 'bg-[linear-gradient(165deg,#e8dfca,#c3b494)]' : 'bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]'}`}
-                        />
-                      ))}
-                    </span>
-                    <span className="block space-y-1">
-                      {[0, 1, 2].map((i) => (
-                        <span
-                          key={i}
-                          className={`block h-4 w-6 ${i % 2 === 0 ? 'bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]' : 'bg-[linear-gradient(165deg,#e8dfca,#c3b494)]'}`}
-                        />
-                      ))}
-                    </span>
-                  </span>
-                </span>
-                <span className="mt-2 block font-display text-[15px] font-bold">Duo</span>
+                <span className="text-[20px] leading-none text-[#0A0A0A]" aria-hidden="true">›</span>
               </button>
             </div>
 
-            {boothMode === 'solo' ? (
-              <div className="mt-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Format</p>
-                <div className="mt-3 flex items-end gap-3">
-                  {SOLO_PAPERS.map((paper) => {
-                    const active = selectedLayout === paper.id;
-                    return (
-                      <button
-                        key={paper.id}
-                        type="button"
-                        onClick={() => setSelectedLayout(paper.id)}
-                        aria-pressed={active}
-                        className={`flex flex-col items-center gap-2 border px-4 py-3 transition-colors ${
-                          active ? 'border-ink bg-white' : 'border-line hover:border-ink/40'
-                        }`}
-                      >
-                        <span
-                          className={`block border ${active ? 'border-ink/40' : 'border-ink/20'} bg-white p-[3px]`}
-                          style={{ width: paper.width, height: paper.height }}
-                          aria-hidden="true"
-                        >
-                          <span className="flex h-full gap-[2px]">
-                            <span className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
-                            <span className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
-                          </span>
-                        </span>
-                        <span className="font-display text-[13px] font-bold leading-none">{paper.label}</span>
-                        <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted">{paper.note}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <button
+              onClick={() => {
+                if (boothMode === 'solo') {
+                  setSoloActive(true);
+                } else {
+                  void createRoom();
+                }
+              }}
+              disabled={creating}
+              className="mt-4 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] disabled:opacity-50"
+            >
+              {creating ? 'Membuat sesi...' : boothMode === 'solo' ? 'Mulai' : 'Buat sesi'}
+            </button>
 
-                <button
-                  onClick={() => setSoloActive(true)}
-                  className="mt-7 w-full bg-accent px-6 py-3.5 text-[14px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f]"
-                >
-                  Mulai foto
-                </button>
-              </div>
-            ) : (
-              <div className="mt-7">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Jumlah take</p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {DUO_LAYOUTS.map((layout) => {
-                    const active = selectedLayout === layout.id;
-                    const poses = Number(layout.id.charAt(0));
-                    return (
-                      <button
-                        key={layout.id}
-                        type="button"
-                        onClick={() => setSelectedLayout(layout.id)}
-                        aria-pressed={active}
-                        className={`border px-3 py-3 text-left transition-colors ${
-                          active ? 'border-ink bg-white' : 'border-line hover:border-ink/40'
-                        }`}
-                      >
-                        <span className="flex h-14 flex-col justify-center gap-[3px]" aria-hidden="true">
-                          {Array.from({ length: poses }).map((_, i) => (
-                            <span key={i} className="flex gap-[3px]">
-                              <span className={`h-2 flex-1 ${active ? 'bg-sage' : 'bg-ink/15'}`} />
-                              <span className={`h-2 flex-1 ${active ? 'bg-sage/60' : 'bg-ink/10'}`} />
-                            </span>
-                          ))}
-                        </span>
-                        <span className="mt-2 block font-mono text-[10.5px] uppercase tracking-[0.08em]">
-                          {layout.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <button
+              onClick={() => setJoinOpen((open) => !open)}
+              className="mt-4 w-full text-center text-[11px] text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
+            >
+              {joinOpen ? 'Tutup' : 'Punya kode? Gabung'}
+            </button>
 
-                <button
-                  onClick={createRoom}
-                  disabled={creating}
-                  className="mt-6 w-full bg-accent px-6 py-3.5 text-[14px] font-semibold text-white shadow-[4px_4px_0_#2a251f] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2a251f] disabled:opacity-60"
-                >
-                  {creating ? 'Membuat sesi...' : 'Buat sesi'}
-                </button>
-
-                <form onSubmit={joinRoom} className="mt-8 border-t border-line pt-6">
-                  <label
-                    htmlFor="join-code"
-                    className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+            {joinOpen && (
+              <form onSubmit={joinRoom} className="mt-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={joinInput}
+                    onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
+                    placeholder="KODE"
+                    maxLength={6}
+                    className="h-11 flex-1 rounded border border-[#E4E4E4] px-3 text-center text-[15px] font-semibold uppercase tracking-[0.3em] placeholder:tracking-[0.2em] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={joinInput.length < 4}
+                    className="h-11 rounded border border-[#0A0A0A] px-5 text-[13px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white disabled:opacity-40"
                   >
-                    Punya kode dari teman?
-                  </label>
-                  <div className="mt-3 flex gap-2">
-                    <input
-                      id="join-code"
-                      type="text"
-                      value={joinInput}
-                      onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
-                      placeholder="KODE"
-                      maxLength={6}
-                      inputMode="text"
-                      className="h-11 flex-1 border border-line bg-white px-3 text-center font-mono text-[15px] font-medium uppercase tracking-[0.3em] placeholder:tracking-[0.2em] placeholder:text-muted/60 focus:border-ink focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={joinInput.length < 4}
-                      className="h-11 border border-ink px-5 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-paper disabled:opacity-40"
-                    >
-                      Gabung
-                    </button>
-                  </div>
-                  {error && <p className="mt-2 text-[12px] text-accent">{error}</p>}
-                </form>
-
-                {friendRows.length > 0 && (
-                  <div className="mt-8 border-t border-line pt-6">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Ajak teman</p>
-                    <ul className="mt-2">
-                      {friendRows.slice(0, 3).map((row) => (
-                        <li key={row.friend.uid} className="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                                row.isInBooth ? 'bg-accent' : row.isOnline ? 'bg-sage' : 'bg-ink/25'
-                              }`}
-                              aria-hidden="true"
-                            />
-                            <span className="truncate text-[13px] font-medium">{row.name}</span>
-                          </span>
-                          {row.isInBooth && row.roomCode ? (
-                            <button
-                              onClick={() => joinFriendRoom(row.roomCode!)}
-                              className="shrink-0 border border-sage px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:bg-sage hover:text-ink"
-                            >
-                              Masuk
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => inviteFriendToPhotobooth(row.friend)}
-                              disabled={sendingInviteTo === row.friend.uid}
-                              className="shrink-0 border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
-                            >
-                              {sendingInviteTo === row.friend.uid ? '...' : 'Ajak'}
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+                    Gabung
+                  </button>
+                </div>
+                {error && <p className="mt-2 text-[12px] text-[#0A0A0A]">{error}</p>}
+              </form>
             )}
+
+            <p className="mt-10 text-center text-[11px] text-[#6F6F6F]">Gratis · tanpa akun</p>
           </div>
         ) : (
           <div>
-            <p className="mt-6 text-[12.5px] text-muted">
-              Kirim link profilmu, atau tempel link dari teman.
-            </p>
+            <p className="text-[13px] text-[#6F6F6F]">Kirim link, atau tempel link teman.</p>
 
-            <div className="mt-5 flex items-center justify-between gap-3 border border-line px-3 py-3">
-              <span className="min-w-0 truncate font-mono text-[11px] text-muted">
-                {userName}
-              </span>
+            <div className="mt-4 flex items-center justify-between gap-3 rounded border border-[#E4E4E4] px-4 py-3">
+              <span className="min-w-0 truncate text-[13px] font-semibold">{userName}</span>
               <button
                 type="button"
                 onClick={copyMyFriendLink}
-                className="flex shrink-0 items-center gap-1.5 border border-ink px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:bg-ink hover:text-paper"
+                className="flex shrink-0 items-center gap-1.5 rounded bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#1A1A1A]"
               >
                 {copiedLink ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 {copiedLink ? 'Tersalin' : 'Salin link'}
@@ -1018,9 +925,9 @@ export default function MainApp({ user }: { user: { uid: string } }) {
             </div>
 
             <details className="group mt-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted marker:hidden hover:text-ink">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F6F6F] marker:hidden hover:text-[#0A0A0A]">
                 Tambah lewat link
-                <span className="transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                <span className="text-[16px] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
               <form onSubmit={handlePasteFriendLink} className="mt-1 space-y-2">
                 <div className="flex gap-2">
@@ -1029,41 +936,38 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                     value={pasteLinkInput}
                     onChange={(e) => setPasteLinkInput(e.target.value)}
                     placeholder="Tempel link teman"
-                    className="h-10 flex-1 border border-line bg-white px-3 text-[12px] focus:border-ink focus:outline-none"
+                    className="h-10 flex-1 rounded border border-[#E4E4E4] px-3 text-[12px] focus:border-[#0A0A0A] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={!pasteLinkInput.trim()}
-                    className="h-10 border border-ink px-4 text-[12px] font-semibold transition-colors hover:bg-ink hover:text-paper disabled:opacity-40"
+                    className="h-10 rounded border border-[#0A0A0A] px-4 text-[12px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white disabled:opacity-40"
                   >
                     Tambah
                   </button>
                 </div>
-                {linkAddError && <p className="text-[12px] text-accent">{linkAddError}</p>}
-                {linkAddSuccess && <p className="text-[12px] font-medium text-ink">{linkAddSuccess}</p>}
+                {linkAddError && <p className="text-[12px] text-[#0A0A0A]">{linkAddError}</p>}
+                {linkAddSuccess && <p className="text-[12px] font-semibold text-[#0A0A0A]">{linkAddSuccess}</p>}
               </form>
             </details>
 
-            <div className="mt-7 border-t border-line pt-5">
+            <div className="mt-5 border-t border-[#E4E4E4]">
               {friendRows.length === 0 ? (
-                <p className="py-6 text-[12.5px] text-muted">Belum ada teman terhubung.</p>
+                <p className="py-8 text-[12.5px] text-[#6F6F6F]">Belum ada teman terhubung.</p>
               ) : (
                 <ul>
                   {friendRows.map((row) => (
-                    <li
-                      key={row.friend.uid}
-                      className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0"
-                    >
+                    <li key={row.friend.uid} className="flex items-center justify-between gap-3 border-b border-[#E4E4E4] py-4 last:border-b-0">
                       <span className="flex min-w-0 items-center gap-3">
                         <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${
-                            row.isInBooth ? 'bg-accent' : row.isOnline ? 'bg-sage' : 'bg-ink/20'
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            row.isInBooth ? 'bg-[#0A0A0A]' : row.isOnline ? 'bg-[#0A0A0A]' : 'bg-[#C4C4C4]'
                           }`}
                           aria-hidden="true"
                         />
                         <span className="min-w-0">
-                          <span className="block truncate text-[13.5px] font-medium">{row.name}</span>
-                          <span className="block font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">
+                          <span className="block truncate text-[15px] font-semibold">{row.name}</span>
+                          <span className="block text-[11px] text-[#6F6F6F]">
                             {row.isInBooth ? 'Di booth' : row.isOnline ? 'Online' : 'Offline'}
                           </span>
                         </span>
@@ -1073,7 +977,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                         {row.isInBooth && row.roomCode ? (
                           <button
                             onClick={() => joinFriendRoom(row.roomCode!)}
-                            className="border border-sage px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:bg-sage hover:text-ink"
+                            className="rounded bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold text-white"
                           >
                             Masuk
                           </button>
@@ -1081,14 +985,14 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                           <button
                             onClick={() => inviteFriendToPhotobooth(row.friend)}
                             disabled={sendingInviteTo === row.friend.uid}
-                            className="border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
+                            className="rounded border border-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white disabled:opacity-40"
                           >
                             {sendingInviteTo === row.friend.uid ? '...' : 'Ajak'}
                           </button>
                         )}
                         <button
                           onClick={() => removeFriend(row.friend.uid)}
-                          className="p-1.5 text-muted transition-colors hover:text-accent"
+                          className="p-2 text-[#A0A0A0] transition-colors hover:text-[#0A0A0A]"
                           title="Hapus teman"
                           aria-label={`Hapus ${row.name}`}
                         >
@@ -1106,11 +1010,11 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
       {/* Tambah teman dari link */}
       {pendingFriendModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5">
-          <div className="w-full max-w-xs border border-ink bg-paper p-6">
-            <h2 className="font-display text-[18px] font-bold">Tambah teman</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-muted">
-              Tambahkan <span className="font-semibold text-ink">{pendingFriendModal.name}</span> ke daftar teman?
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="w-full max-w-xs rounded border border-[#0A0A0A] bg-white p-6">
+            <h2 className="text-[18px] font-semibold">Tambah teman</h2>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#6F6F6F]">
+              Tambahkan <span className="font-semibold text-[#0A0A0A]">{pendingFriendModal.name}</span> ke daftar teman?
             </p>
             <div className="mt-5 flex gap-2">
               <button
@@ -1120,13 +1024,13 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                   }
                 }}
-                className="h-10 flex-1 border border-line text-[12.5px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
+                className="h-10 flex-1 rounded border border-[#E4E4E4] text-[12.5px] font-semibold text-[#6F6F6F] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
               >
                 Batal
               </button>
               <button
                 onClick={confirmAddFriendFromModal}
-                className="h-10 flex-1 bg-ink text-[12.5px] font-semibold text-paper transition-colors hover:bg-ink/90"
+                className="h-10 flex-1 rounded bg-[#0A0A0A] text-[12.5px] font-semibold text-white"
               >
                 Tambah
               </button>
@@ -1137,23 +1041,23 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
       {/* Undangan masuk */}
       {incomingInvite && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5">
-          <div className="w-full max-w-xs border border-ink bg-paper p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Ajakan foto</p>
-            <h2 className="mt-2 font-display text-[18px] font-bold leading-snug">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="w-full max-w-xs rounded border border-[#0A0A0A] bg-white p-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Ajakan foto</p>
+            <h2 className="mt-2 text-[18px] font-semibold leading-snug">
               {incomingInvite.fromName} mengajak foto bareng.
             </h2>
-            <p className="mt-2 font-mono text-[11px] text-muted">Room {incomingInvite.roomCode}</p>
+            <p className="mt-2 text-[11px] text-[#6F6F6F]">Room {incomingInvite.roomCode}</p>
             <div className="mt-5 flex gap-2">
               <button
                 onClick={declineInvite}
-                className="h-10 flex-1 border border-line text-[12.5px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
+                className="h-10 flex-1 rounded border border-[#E4E4E4] text-[12.5px] font-semibold text-[#6F6F6F] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
               >
                 Tolak
               </button>
               <button
                 onClick={acceptInvite}
-                className="h-10 flex-1 bg-accent text-[12.5px] font-semibold text-white transition-colors hover:bg-accent/90"
+                className="h-10 flex-1 rounded bg-[#0A0A0A] text-[12.5px] font-semibold text-white"
               >
                 Terima
               </button>

@@ -16,9 +16,25 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevHtml = html.style.backgroundColor;
+    const prevBody = document.body.style.backgroundColor;
+
+    html.style.backgroundColor = '#ffffff';
+    document.body.style.backgroundColor = '#ffffff';
+    document.body.classList.add('no-grain');
+
+    return () => {
+      html.style.backgroundColor = prevHtml;
+      document.body.style.backgroundColor = prevBody;
+      document.body.classList.remove('no-grain');
+    };
+  }, []);
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-zinc-600 font-mono text-sm">
+      <div className="flex min-h-screen items-center justify-center bg-white text-[12px] text-[#6F6F6F]">
         Memuat...
       </div>
     );

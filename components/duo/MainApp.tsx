@@ -36,6 +36,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   const [soloActive, setSoloActive] = useState(false);
   const [view, setView] = useState<'home' | 'friends'>('home');
   const [joinOpen, setJoinOpen] = useState(false);
+  const [navDir, setNavDir] = useState<'forward' | 'back' | null>(null);
 
   const switchMode = (next: 'solo' | 'duo') => {
     setBoothMode(next);
@@ -749,7 +750,10 @@ export default function MainApp({ user }: { user: { uid: string } }) {
           {view === 'friends' ? (
             <div className="flex items-center gap-2.5">
               <button
-                onClick={() => setView('home')}
+                onClick={() => {
+                  setNavDir('back');
+                  setView('home');
+                }}
                 className="-ml-1 p-1 text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
                 aria-label="Kembali"
               >
@@ -804,7 +808,12 @@ export default function MainApp({ user }: { user: { uid: string } }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[430px] px-5 pb-20 pt-7">
+      <main
+        key={view}
+        className={`mx-auto w-full max-w-[430px] px-5 pb-20 pt-7 ${
+          navDir === 'forward' ? 'app-enter' : navDir === 'back' ? 'app-enter-back' : ''
+        }`}
+      >
         {view === 'home' ? (
           <div>
             <h1 className="text-[40px] font-semibold leading-none tracking-[-0.02em]">Mulai foto</h1>
@@ -812,8 +821,8 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
             <div className="relative mt-6 h-[200px] overflow-hidden rounded bg-[#0A0A0A]">
               <div className="flex h-full items-center justify-center gap-2" aria-hidden="true">
-                <span className="h-[104px] w-[136px] rounded-sm bg-[#F4F4F4]" />
-                <span className="h-[104px] w-[136px] rounded-sm bg-[#DCDCDC]" />
+                <span className="h-[104px] w-[136px] rounded-sm bg-[linear-gradient(160deg,#EDEDED,#C9C9C9)]" />
+                <span className="h-[104px] w-[136px] rounded-sm bg-[linear-gradient(160deg,#DCDCDC,#AEAEAE)]" />
               </div>
               <span className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8F8F8F]">
                 Pratinjau hasil
@@ -847,8 +856,11 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
             <div className="mt-6 border-t border-[#E4E4E4]">
               <button
-                onClick={() => setView('friends')}
-                className="flex w-full items-center justify-between py-4 text-left"
+                onClick={() => {
+                  setNavDir('forward');
+                  setView('friends');
+                }}
+                className="flex w-full items-center justify-between py-4 text-left transition-transform duration-150 active:scale-[0.995]"
               >
                 <span>
                   <span className="block text-[18px] font-semibold">Friend list</span>
@@ -871,7 +883,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                 }
               }}
               disabled={creating}
-              className="mt-4 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] disabled:opacity-50"
+              className="mt-4 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98] disabled:opacity-50"
             >
               {creating ? 'Membuat sesi...' : boothMode === 'solo' ? 'Mulai' : 'Buat sesi'}
             </button>

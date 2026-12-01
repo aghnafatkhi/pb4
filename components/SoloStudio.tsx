@@ -318,7 +318,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0A0A0A]">
+    <div className="app-enter flex min-h-screen flex-col bg-white text-[#0A0A0A]">
       <header className="border-b border-[#E4E4E4]">
         <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
@@ -339,7 +339,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
 
       <main className="mx-auto w-full max-w-[430px] flex-1 px-5 pb-16 pt-6">
         {phase === 'result' ? (
-          <div>
+          <div key="result" className="app-fade">
             <div className="rounded border border-[#E4E4E4] bg-white p-3">
               <canvas
                 ref={canvasRef}
@@ -422,7 +422,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             <div className="mt-6 flex gap-2">
               <button
                 onClick={downloadPhoto}
-                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-colors hover:bg-[#1A1A1A]"
+                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98]"
               >
                 <Download className="h-4 w-4" />
                 Unduh
@@ -445,7 +445,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             <p className="mt-5 text-[11px] text-[#6F6F6F]">Diproses di perangkat ini</p>
           </div>
         ) : (
-          <div>
+          <div key="camera">
             <div className="relative overflow-hidden rounded bg-[#0A0A0A]" style={{ aspectRatio: '4 / 3' }}>
               {cameraError ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0A0A0A] px-8 text-center">
@@ -482,7 +482,9 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
 
               {countdown !== null && countdown > 0 && (
                 <div className="absolute inset-0 grid place-items-center bg-black/30">
-                  <span className="text-[96px] font-semibold leading-none text-white">{countdown}</span>
+                  <span key={countdown} className="app-pop text-[96px] font-semibold leading-none text-white">
+                    {countdown}
+                  </span>
                 </div>
               )}
 
@@ -521,7 +523,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
             <button
               onClick={startShoot}
               disabled={!cameraReady || Boolean(cameraError) || isShooting}
-              className="mt-7 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-7 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isShooting ? `Take ${Math.min(photos.length + 1, frames)} dari ${frames}` : `Mulai · ${frames} take`}
             </button>

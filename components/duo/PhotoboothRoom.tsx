@@ -26,11 +26,24 @@ import {
   RefreshCcw,
   Check,
   Download,
-  MessageSquare,
   Send,
   X,
   Copy,
 } from 'lucide-react';
+
+function ChatIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M4.4 3.6h15.2a1.8 1.8 0 0 1 1.8 1.8v8.4a1.8 1.8 0 0 1-1.8 1.8H9.9L5 19.8v-4.2H4.4a1.8 1.8 0 0 1-1.8-1.8V5.4a1.8 1.8 0 0 1 1.8-1.8Z"
+        fill="currentColor"
+      />
+      <circle cx="8.2" cy="9.6" r="1" fill="#0A0A0A" />
+      <circle cx="12" cy="9.6" r="1" fill="#0A0A0A" />
+      <circle cx="15.8" cy="9.6" r="1" fill="#0A0A0A" />
+    </svg>
+  );
+}
 
 export default function PhotoboothRoom({ 
   roomCode, 
@@ -606,7 +619,7 @@ export default function PhotoboothRoom({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0A0A0A]">
+    <div className="app-enter flex min-h-screen flex-col bg-white text-[#0A0A0A]">
       <header className="border-b border-[#E4E4E4]">
         <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between gap-3 px-5">
           <button
@@ -640,7 +653,7 @@ export default function PhotoboothRoom({
 
       <main className="mx-auto w-full max-w-[430px] flex-1 px-5 pb-24 pt-6">
         {isCaptured ? (
-          <div>
+          <div key="result" className="app-fade">
             <div className="rounded border border-[#E4E4E4] bg-white p-3">
               <canvas ref={canvasRef} className="block w-full" style={{ aspectRatio: '5 / 7' }} />
             </div>
@@ -750,7 +763,7 @@ export default function PhotoboothRoom({
             <div className="mt-6 flex gap-2">
               <button
                 onClick={downloadPhoto}
-                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-colors hover:bg-[#1A1A1A]"
+                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98]"
               >
                 <Download className="h-4 w-4" />
                 Simpan
@@ -859,7 +872,7 @@ export default function PhotoboothRoom({
                 <button
                   onClick={toggleReady}
                   disabled={!otherData?.connected || Boolean(cameraError) || !cameraReady}
-                  className={`mt-3 h-14 w-full rounded text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`mt-3 h-14 w-full rounded text-[15px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
                     myData?.ready
                       ? 'border border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#F4F4F4]'
                       : 'bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]'
@@ -878,7 +891,7 @@ export default function PhotoboothRoom({
 
       <div className="fixed bottom-4 right-4 z-40">
         {isChatOpen ? (
-          <div className="flex h-80 w-72 flex-col rounded border border-[#0A0A0A] bg-white">
+          <div className="app-sheet flex h-80 w-72 flex-col rounded border border-[#0A0A0A] bg-white">
             <div className="flex items-center justify-between border-b border-[#E4E4E4] px-3 py-2.5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F6F6F]">Obrolan</span>
               <button
@@ -935,7 +948,7 @@ export default function PhotoboothRoom({
             title="Obrolan"
             aria-label="Buka obrolan"
           >
-            <MessageSquare className="h-4 w-4" />
+            <ChatIcon className="h-4 w-4" />
             {unreadCount > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-white px-1 text-[9px] font-bold text-[#0A0A0A]">
                 {unreadCount}

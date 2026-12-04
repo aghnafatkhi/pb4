@@ -974,7 +974,6 @@ export default function MainApp({ user }: { user: { uid: string } }) {
               </form>
             )}
 
-            <p className="mt-10 text-center text-[11px] text-[#6F6F6F]">Gratis · tanpa akun</p>
           </div>
         ) : (
           <div>

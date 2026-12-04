@@ -19,6 +19,8 @@ import PhotoboothRoom from './PhotoboothRoom';
 import { FriendItem, IncomingInvite } from './types';
 import { getLocalName, timestampToMillis, playNotificationSound, ROOM_TTL_MS } from './shared';
 import { Check, Copy, Pencil, Trash2, X } from 'lucide-react';
+import { PAPER_LIST, type PaperId } from '@/lib/paper';
+import { getTemplate } from '@/lib/template';
 
 const INK = '#0A0A0A';
 const GRAY = '#6F6F6F';
@@ -32,6 +34,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState<'2-frames' | '3-frames' | '4-frames'>('2-frames');
+  const [soloPaperId, setSoloPaperId] = useState<PaperId>('strip2r');
   const [boothMode, setBoothMode] = useState<'solo' | 'duo'>('solo');
   const [soloActive, setSoloActive] = useState(false);
   const [view, setView] = useState<'home' | 'friends'>('home');
@@ -665,7 +668,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   if (soloActive) {
     return (
       <SoloStudio
-        layout={selectedLayout}
+        paperId={soloPaperId}
         userName={userName}
         onExit={() => {
           setSoloActive(false);
@@ -720,12 +723,14 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
   const onlineCount = friendRows.filter((row) => row.isOnline || row.isInBooth).length;
   const takeValue = Number(selectedLayout.charAt(0));
-  const previewCols = boothMode === 'duo' ? 2 : takeValue === 4 ? 2 : 1;
-  const previewRows = boothMode === 'duo' ? takeValue : 2;
+  const soloTemplate = getTemplate(soloPaperId);
+  const previewCols = boothMode === 'duo' ? 2 : soloTemplate.columns;
+  const previewRows = boothMode === 'duo' ? takeValue : soloTemplate.rows;
   const PREVIEW_GAP = 6;
   const PREVIEW_HEIGHT = 128;
   const previewCellH = (PREVIEW_HEIGHT - PREVIEW_GAP * (previewRows - 1)) / previewRows;
-  const previewCellW = (previewCellH * 4) / 3;
+  const previewRatio = boothMode === 'duo' ? 4 / 3 : soloTemplate.slotRatio;
+  const previewCellW = previewCellH * previewRatio;
   const previewWidth = previewCols * previewCellW + PREVIEW_GAP * (previewCols - 1);
   const previewCount = previewCols * previewRows;
   const takeOptions = boothMode === 'solo' ? ['2-frames', '4-frames'] : ['2-frames', '3-frames', '4-frames'];
@@ -831,7 +836,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
             <div className="relative mt-6 h-[200px] overflow-hidden rounded bg-[#0A0A0A]">
               <div className="flex h-full items-center justify-center" aria-hidden="true">
                 <div
-                  key={`${boothMode}-${selectedLayout}`}
+                  key={`${boothMode}-${boothMode === 'solo' ? soloPaperId : selectedLayout}`}
                   className="app-fade grid"
                   style={{
                     gridTemplateColumns: `repeat(${previewCols}, ${previewCellW}px)`,
@@ -855,33 +860,64 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                 </div>
               </div>
               <span className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8F8F8F]">
-                Pratinjau · {takeValue} take · {boothMode === 'duo' ? 'duo' : 'solo'}
+                Pratinjau · {boothMode === 'duo' ? `${takeValue} take` : soloTemplate.slots.length + ' foto'} ·{' '}
+                {boothMode === 'duo' ? 'duo' : soloPaperId === 'strip2r' ? 'strip 2×6' : '4R'}
               </span>
             </div>
 
             <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Mode</p>
             <div className="mt-3">{segmented}</div>
 
-            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Jumlah take</p>
+            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">
+              {boothMode === 'solo' ? 'Kertas' : 'Jumlah take'}
+            </p>
             <div className="mt-3 flex gap-2">
-              {takeOptions.map((option) => {
-                const active = selectedLayout === option;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setSelectedLayout(option as typeof selectedLayout)}
-                    aria-pressed={active}
-                    className={`h-11 flex-1 rounded border text-[13px] font-semibold transition-colors ${
-                      active
-                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                        : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
-                    }`}
-                  >
-                    {takeCount(option)}
-                  </button>
-                );
-              })}
+              {boothMode === 'solo'
+                ? PAPER_LIST.map((paper) => {
+                    const active = soloPaperId === paper.id;
+                    return (
+                      <button
+                        key={paper.id}
+                        type="button"
+                        onClick={() => setSoloPaperId(paper.id)}
+                        aria-pressed={active}
+                        className={`h-14 flex-1 rounded border transition-colors ${
+                          active
+                            ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                            : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                        }`}
+                      >
+                        <span className="block text-[13px] font-semibold">
+                          {paper.id === 'strip2r' ? 'Strip' : '4R'}
+                        </span>
+                        <span
+                          className={`mt-0.5 block text-[11px] ${
+                            active ? 'text-white/60' : 'text-[#6F6F6F]'
+                          }`}
+                        >
+                          {paper.widthIn}×{paper.heightIn} in · 4 foto
+                        </span>
+                      </button>
+                    );
+                  })
+                : takeOptions.map((option) => {
+                    const active = selectedLayout === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setSelectedLayout(option as typeof selectedLayout)}
+                        aria-pressed={active}
+                        className={`h-11 flex-1 rounded border text-[13px] font-semibold transition-colors ${
+                          active
+                            ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                            : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                        }`}
+                      >
+                        {takeCount(option)}
+                      </button>
+                    );
+                  })}
             </div>
 
             <div className="mt-6 border-t border-[#E4E4E4]">

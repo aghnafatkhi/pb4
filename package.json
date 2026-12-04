@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:templates": "node scripts/check-templates.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

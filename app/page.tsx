@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: 'Ukuran hasilnya berapa?',
-    a: 'Solo 2 pose keluar sebagai kertas 2R (750 × 1050 px), solo 4 pose sebagai 4R grid 2×2 (1125 × 750 px). Mode berdua menghasilkan strip 750 × 1050 px. Semua diunduh sebagai PNG.',
+    a: 'Solo keluar sebagai strip 2R 600 × 1800 px berisi empat foto, atau 4R 1800 × 1200 px berisi empat foto grid 2×2. Mode berdua menghasilkan 750 × 1050 px. Semua diunduh sebagai PNG.',
   },
 ];
 
@@ -74,6 +74,7 @@ const FRAMES = [
   'linear-gradient(165deg, #e8dfca, #c3b494)',
   'linear-gradient(165deg, #dbe0cf, #9fb098)',
   'linear-gradient(165deg, #e5dccb, #b9a98c)',
+  'linear-gradient(165deg, #dbe0cf, #9fb098)',
 ];
 
 function Sprockets() {
@@ -199,12 +200,12 @@ export default function LandingPage() {
                   {FRAMES.map((bg, i) => (
                     <div
                       key={i}
-                      className={`foto-sweep aspect-[4/3] ${i === 1 ? '[&::after]:[animation-delay:2s]' : ''} ${i === 2 ? '[&::after]:[animation-delay:4s]' : ''}`}
+                      className={`foto-sweep aspect-[29/20] ${i === 1 ? '[&::after]:[animation-delay:2s]' : ''} ${i === 2 ? '[&::after]:[animation-delay:4s]' : ''} ${i === 3 ? '[&::after]:[animation-delay:6s]' : ''}`}
                       style={{ background: bg }}
                     />
                   ))}
                   <div className="flex items-center justify-between pt-0.5 font-mono text-[8px] uppercase tracking-[0.2em] text-paper/60">
-                    <span>2 pose</span>
+                    <span>4 pose</span>
                     <span>2R</span>
                   </div>
                 </div>
@@ -230,7 +231,7 @@ export default function LandingPage() {
                 <span className="font-mono text-[11px] tracking-[0.2em] text-muted">01</span>
                 <h3 className="mt-3 font-display text-[21px] font-bold tracking-tight">Solo</h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
-                  2 atau 4 pose, hasil kertas 2R atau 4R. Foto, atur, unduh, selesai.
+                  Empat pose per kertas: strip 2R atau 4R. Foto, atur, unduh, selesai.
                 </p>
                 <Link
                   href="/studio?mode=solo"
@@ -269,23 +270,27 @@ export default function LandingPage() {
           <Reveal delay={100}>
             <div className="mt-11 flex flex-wrap items-end gap-x-16 gap-y-11">
               <div>
-                <div className="flex h-[106px] w-[78px] flex-col gap-[5px] border border-ink/30 bg-white p-[6px] transition-transform duration-300 hover:-translate-y-1">
+                <div className="flex h-[162px] w-[54px] flex-col gap-[4px] border border-ink/30 bg-white p-[5px] transition-transform duration-300 hover:-translate-y-1">
                   <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
                   <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
+                  <div className="flex-1 bg-[linear-gradient(165deg,#d9d2c4,#a8a08e)]" />
+                  <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
                 </div>
-                <h3 className="mt-4 font-display text-[15px] font-bold">2R</h3>
+                <h3 className="mt-4 font-display text-[15px] font-bold">Strip 2R</h3>
                 <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                  2 pose · 750×1050
+                  4 pose · 600×1800
                 </span>
               </div>
               <div>
-                <div className="flex h-[88px] w-[132px] gap-[5px] border border-ink/30 bg-white p-[6px] transition-transform duration-300 hover:-translate-y-1">
-                  <div className="flex-1 bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
-                  <div className="flex-1 bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
+                <div className="grid h-[99px] w-[132px] grid-cols-2 grid-rows-2 gap-[4px] border border-ink/30 bg-white p-[5px] transition-transform duration-300 hover:-translate-y-1">
+                  <div className="bg-[linear-gradient(165deg,#e8dfca,#c3b494)]" />
+                  <div className="bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
+                  <div className="bg-[linear-gradient(165deg,#d9d2c4,#a8a08e)]" />
+                  <div className="bg-[linear-gradient(165deg,#dbe0cf,#9fb098)]" />
                 </div>
                 <h3 className="mt-4 font-display text-[15px] font-bold">4R</h3>
                 <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                  4 pose · 1125×750
+                  4 pose · 1800×1200
                 </span>
               </div>
               <div>

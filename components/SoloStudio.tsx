@@ -3,13 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Webcam from 'react-webcam';
 import { ArrowLeft, Download, RefreshCcw } from 'lucide-react';
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-  computeGrid,
-  getSoloPaper,
-  type FrameLayout,
-} from '@/lib/photoLayout';
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from '@/lib/photoLayout';
+import { getTemplate } from '@/lib/template';
+import type { PaperId } from '@/lib/paper';
 import { filterOptions, getFilterCSS, swatchTextColor } from '@/lib/photoFilters';
 import { compressScreenshot } from '@/lib/imageUtils';
 import { PRESET_OVERLAYS } from '@/lib/templates';
@@ -47,14 +43,14 @@ function loadImage(url: string, cache: Map<string, Promise<HTMLImageElement | nu
 }
 
 interface SoloStudioProps {
-  layout: FrameLayout;
+  paperId: PaperId;
   userName: string;
   onExit: () => void;
 }
 
-export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps) {
-  const paper = getSoloPaper(layout);
-  const frames = paper.columns * paper.rows;
+export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProps) {
+  const paper = getTemplate(paperId);
+  const frames = paper.slots.length;
 
   const [phase, setPhase] = useState<'camera' | 'result'>('camera');
   const [photos, setPhotos] = useState<string[]>([]);
@@ -144,13 +140,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     };
 
-    const cells = computeGrid(
-      canvas.width,
-      canvas.height - paper.footer,
-      paper.columns,
-      paper.rows,
-      paper.gap
-    );
+    const cells = paper.slots;
 
     ctx.filter = getFilterCSS(filterId);
     photoImgs.slice(0, frames).forEach((img, i) => {
@@ -184,11 +174,11 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = textColor;
-    ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = `bold ${paper.fonts.title}px -apple-system, BlinkMacSystemFont, sans-serif`;
     ctx.fillText(footerTitle, canvas.width / 2, titleY);
 
     ctx.fillStyle = subColor;
-    ctx.font = '500 12px monospace';
+    ctx.font = `500 ${paper.fonts.meta}px monospace`;
     ctx.fillText(
       showFooterDate ? `${dateStr} • FOTOYUK` : 'FOTOYUK',
       canvas.width / 2,
@@ -197,12 +187,14 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
 
     preset?.layers?.forEach((layer, idx) => {
       if (layer.hidden) return;
-      const layerScale = layer.y < 200 ? 1 : canvas.height / CANVAS_HEIGHT;
-      const layerWidth = layer.width * layerScale;
-      const layerHeight = layer.height * layerScale;
+      const sizeScale = canvas.width / CANVAS_WIDTH;
+      const layerWidth = layer.width * sizeScale;
+      const layerHeight = layer.height * sizeScale;
       const anchorRight = layer.x + layer.width / 2 >= CANVAS_WIDTH / 2;
-      const layerX = anchorRight ? canvas.width - (CANVAS_WIDTH - layer.x) : layer.x;
-      const layerY = layer.y < 200 ? layer.y : canvas.height - (CANVAS_HEIGHT - layer.y);
+      const layerX = anchorRight ? canvas.width - (CANVAS_WIDTH - layer.x) * sizeScale : layer.x * sizeScale;
+      const layerY = layer.y < 200
+        ? layer.y * sizeScale
+        : canvas.height - (CANVAS_HEIGHT - layer.y) * (canvas.height / CANVAS_HEIGHT);
       const centerX =
         layer.type === 'text' ? canvas.width / 2 : layerX + layerWidth / 2;
 
@@ -214,7 +206,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
       ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
       if (layer.type === 'text' && layer.text) {
         ctx.fillStyle = layer.color || '#18181B';
-        ctx.font = `bold ${Math.round((layer.fontSize || 32) * layerScale)}px ${layer.fontFamily || 'sans-serif'}`;
+        ctx.font = `bold ${Math.round((layer.fontSize || 32) * sizeScale)}px ${layer.fontFamily || 'sans-serif'}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(layer.text, 0, 0);
@@ -302,7 +294,7 @@ export default function SoloStudio({ layout, userName, onExit }: SoloStudioProps
   const downloadPhoto = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = `fotoyuk-solo-${paper.id.toLowerCase()}-${Date.now()}.png`;
+    link.download = `fotoyuk-solo-${paperId}-${Date.now()}.png`;
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
     setSupportVisible(true);

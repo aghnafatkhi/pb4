@@ -217,8 +217,8 @@ export default function PhotoboothRoom({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     
-    canvas.width = 750; 
-    canvas.height = 1050; 
+    canvas.width = CANVAS_WIDTH;
+    canvas.height = CANVAS_HEIGHT;
     
     const loadImages = (urls: string[]) => {
        return Promise.all(urls.map(url => {

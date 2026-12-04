@@ -737,7 +737,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
   const takeCount = (id: string) => Number(id.charAt(0));
 
   const segmented = (
-    <div className="flex h-12 w-full items-center rounded bg-[#F4F4F4] p-0.5">
+    <div className="flex h-12 w-full items-center bg-[#F4F4F4] p-0.5">
       {(['solo', 'duo'] as const).map((mode) => {
         const active = boothMode === mode;
         return (
@@ -746,7 +746,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
             type="button"
             onClick={() => switchMode(mode)}
             aria-pressed={active}
-            className={`h-full flex-1 rounded text-[13px] font-semibold transition-colors ${
+            className={`h-full flex-1 text-[13px] font-semibold transition-colors ${
               active ? 'bg-[#0A0A0A] text-white' : 'text-[#6F6F6F]'
             }`}
           >
@@ -759,8 +759,8 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A]">
-      <header className="border-b border-[#E4E4E4]">
-        <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-5">
+      <header>
+        <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-6">
           {view === 'friends' ? (
             <div className="flex items-center gap-2.5">
               <button
@@ -776,12 +776,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
               <span className="text-[15px] font-semibold">Friend list</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center bg-[#0A0A0A] text-[12px] font-bold leading-none text-white">
-                F
-              </span>
-              <span className="text-[15px] font-semibold tracking-tight">Fotoyuk</span>
-            </div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Fotoyuk</span>
           )}
 
           {isEditingName ? (
@@ -824,7 +819,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
 
       <main
         key={view}
-        className={`mx-auto w-full max-w-[430px] px-5 pb-20 pt-7 ${
+        className={`mx-auto w-full max-w-[430px] px-6 pb-20 pt-6 ${
           navDir === 'forward' ? 'app-enter' : navDir === 'back' ? 'app-enter-back' : ''
         }`}
       >
@@ -833,7 +828,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
             <h1 className="text-[40px] font-semibold leading-none tracking-[-0.02em]">Mulai foto</h1>
             <p className="mt-4 text-[13px] text-[#6F6F6F]">Pilih mode, lalu mulai sesi.</p>
 
-            <div className="relative mt-6 h-[200px] overflow-hidden rounded bg-[#0A0A0A]">
+            <div className="relative mt-6 h-[200px] overflow-hidden bg-[#0A0A0A]">
               <div className="flex h-full items-center justify-center" aria-hidden="true">
                 <div
                   key={`${boothMode}-${boothMode === 'solo' ? soloPaperId : selectedLayout}`}
@@ -847,7 +842,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                   {Array.from({ length: previewCount }).map((_, i) => (
                     <span
                       key={i}
-                      className="block rounded-[2px]"
+                      className="block"
                       style={{
                         height: previewCellH,
                         background:
@@ -859,9 +854,13 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                   ))}
                 </div>
               </div>
-              <span className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8F8F8F]">
-                Pratinjau · {boothMode === 'duo' ? `${takeValue} take` : soloTemplate.slots.length + ' foto'} ·{' '}
-                {boothMode === 'duo' ? 'duo' : soloPaperId === 'strip2r' ? 'strip 2×6' : '4R'}
+            </div>
+
+            <div className="mt-3 flex items-baseline justify-between text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">
+              <span>Pratinjau</span>
+              <span>
+                {boothMode === 'duo' ? `${takeValue} take` : `${soloTemplate.slots.length} foto`} ·{' '}
+                {boothMode === 'duo' ? 'duo' : soloPaperId === 'strip2r' ? 'strip 2R' : '4R'}
               </span>
             </div>
 
@@ -881,22 +880,13 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                         type="button"
                         onClick={() => setSoloPaperId(paper.id)}
                         aria-pressed={active}
-                        className={`h-14 flex-1 rounded border transition-colors ${
+                        className={`h-11 flex-1 border text-[13px] font-semibold transition-colors ${
                           active
                             ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                             : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
                         }`}
                       >
-                        <span className="block text-[13px] font-semibold">
-                          {paper.id === 'strip2r' ? 'Strip' : '4R'}
-                        </span>
-                        <span
-                          className={`mt-0.5 block text-[11px] ${
-                            active ? 'text-white/60' : 'text-[#6F6F6F]'
-                          }`}
-                        >
-                          {paper.widthIn}×{paper.heightIn} in · 4 foto
-                        </span>
+                        {paper.id === 'strip2r' ? 'Strip 2R' : '4R'}
                       </button>
                     );
                   })
@@ -908,7 +898,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                         type="button"
                         onClick={() => setSelectedLayout(option as typeof selectedLayout)}
                         aria-pressed={active}
-                        className={`h-11 flex-1 rounded border text-[13px] font-semibold transition-colors ${
+                        className={`h-11 flex-1 border text-[13px] font-semibold transition-colors ${
                           active
                             ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                             : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
@@ -949,7 +939,7 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                 }
               }}
               disabled={creating}
-              className="mt-4 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98] disabled:opacity-50"
+              className="mt-4 h-14 w-full bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[background-color] duration-150 hover:bg-[#1A1A1A] disabled:opacity-50"
             >
               {creating ? 'Membuat sesi...' : boothMode === 'solo' ? 'Mulai' : 'Buat sesi'}
             </button>
@@ -970,12 +960,12 @@ export default function MainApp({ user }: { user: { uid: string } }) {
                     onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
                     placeholder="KODE"
                     maxLength={6}
-                    className="h-11 flex-1 rounded border border-[#E4E4E4] px-3 text-center text-[15px] font-semibold uppercase tracking-[0.3em] placeholder:tracking-[0.2em] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
+                    className="h-11 flex-1 border border-[#E4E4E4] px-3 text-center text-[15px] font-semibold uppercase tracking-[0.3em] placeholder:tracking-[0.2em] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={joinInput.length < 4}
-                    className="h-11 rounded border border-[#0A0A0A] px-5 text-[13px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white disabled:opacity-40"
+                    className="h-11 border border-[#0A0A0A] px-5 text-[13px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white disabled:opacity-40"
                   >
                     Gabung
                   </button>

@@ -5,8 +5,8 @@ import Webcam from 'react-webcam';
 import { ArrowLeft, Download, RefreshCcw } from 'lucide-react';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '@/lib/photoLayout';
 import { getTemplate } from '@/lib/template';
-import type { PaperId } from '@/lib/paper';
-import { filterOptions, getFilterCSS, swatchTextColor } from '@/lib/photoFilters';
+import { PAPER_LIST, type PaperId } from '@/lib/paper';
+import { filterOptions, getFilterCSS } from '@/lib/photoFilters';
 import { compressScreenshot } from '@/lib/imageUtils';
 import { PRESET_OVERLAYS } from '@/lib/templates';
 import SupportCard from './SupportCard';
@@ -19,6 +19,7 @@ const BASE_COLORS = [
 ];
 
 const COUNTDOWN_SECONDS = 3;
+const CAPTION = 'text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]';
 
 function gradientDirection(direction: string) {
   if (direction === 'to-r') return 'to right';
@@ -49,12 +50,14 @@ interface SoloStudioProps {
 }
 
 export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProps) {
-  const paper = getTemplate(paperId);
+  const [activePaperId, setActivePaperId] = useState<PaperId>(paperId);
+  const paper = getTemplate(activePaperId);
   const frames = paper.slots.length;
 
   const [phase, setPhase] = useState<'camera' | 'result'>('camera');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [filterId, setFilterId] = useState('normal');
+  const [photoFilters, setPhotoFilters] = useState<string[]>(() => Array(4).fill('normal'));
+  const [activePhoto, setActivePhoto] = useState(0);
   const [themeHex, setThemeHex] = useState('#ffffff');
   const [footerName, setFooterName] = useState('');
   const [footerDate, setFooterDate] = useState('');
@@ -142,14 +145,14 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
 
     const cells = paper.slots;
 
-    ctx.filter = getFilterCSS(filterId);
     photoImgs.slice(0, frames).forEach((img, i) => {
       if (!img) return;
       const cell = cells[i];
       if (!cell) return;
+      ctx.filter = getFilterCSS(photoFilters[i] || 'normal');
       drawCover(img, cell.x, cell.y, cell.width, cell.height);
+      ctx.filter = 'none';
     });
-    ctx.filter = 'none';
 
     const baseLower = String(baseColor).toLowerCase();
     const textColor = baseLower === '#000000' || baseLower === '#0a0a0a' ? '#ffffff' : '#0a0a0a';
@@ -218,11 +221,11 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
       }
       ctx.restore();
     });
-  }, [filterId, footerDate, footerName, frames, paper, showFooterDate, themeHex]);
+  }, [footerDate, footerName, frames, paper, photoFilters, showFooterDate, themeHex]);
 
   useEffect(() => {
     if (phase === 'result') void compose();
-  }, [phase, photos, compose]);
+  }, [phase, photos, compose, activePaperId, photoFilters]);
 
   const finishShoot = useCallback((next: string[]) => {
     setIsShooting(false);
@@ -277,92 +280,109 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
     setIsShooting(true);
     photosRef.current = [];
     setPhotos([]);
+    setPhotoFilters(Array(frames).fill('normal'));
+    setActivePhoto(0);
     runPose(0);
   };
 
   const retake = () => {
     photosRef.current = [];
     setPhotos([]);
+    setPhotoFilters(Array(frames).fill('normal'));
+    setActivePhoto(0);
     setPhase('camera');
     setFooterName('');
     setFooterDate('');
     setShowFooterDate(true);
     setThemeHex('#ffffff');
-    setFilterId('normal');
   };
 
   const downloadPhoto = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = `fotoyuk-solo-${paperId}-${Date.now()}.png`;
+    link.download = `fotoyuk-solo-${activePaperId}-${Date.now()}.png`;
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
     setSupportVisible(true);
   };
 
-  const filterChips = (
-    <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
-      {filterOptions.map((f) => {
-        const active = filterId === f.id;
-        return (
-          <button
-            key={f.id}
-            onClick={() => setFilterId(f.id)}
-            aria-pressed={active}
-            disabled={isShooting}
-            className={`h-10 shrink-0 rounded border px-3 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
-              active
-                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
-            }`}
-          >
-            {f.name}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const setFilterForPhoto = (filterId: string) => {
+    setPhotoFilters((prev) => {
+      const next = [...prev];
+      next[activePhoto] = filterId;
+      return next;
+    });
+  };
+
+  const swatches = [
+    ...BASE_COLORS.map((c) => ({ id: c.hex, hex: c.hex, label: undefined as string | undefined, preset: undefined })),
+    ...PRESET_OVERLAYS.map((p) => ({ id: p.id, hex: p.hex, label: p.label, preset: p })),
+  ];
 
   return (
     <div className="app-enter flex min-h-screen flex-col bg-white text-[#0A0A0A]">
-      <header className="border-b border-[#E4E4E4]">
-        <div className="mx-auto flex h-14 w-full max-w-[430px] items-center justify-between px-5">
+      <header>
+        <div className="mx-auto flex w-full max-w-[430px] items-center justify-between px-6 pb-2 pt-6">
           <div className="flex items-center gap-2.5">
             <button
               onClick={onExit}
-              className="-ml-1 p-1 text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
+              className="-ml-1 p-1 text-[#0A0A0A] transition-colors hover:text-[#6F6F6F]"
               aria-label="Kembali ke studio"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <span className="text-[18px] font-semibold">Foto solo</span>
+            <span className="text-[18px] font-semibold leading-none">
+              {phase === 'camera' ? 'Foto solo' : 'Hasil'}
+            </span>
           </div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F6F6F]">
-            {frames} take
-          </span>
+          <span className={CAPTION}>{frames} take</span>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[430px] flex-1 px-5 pb-16 pt-6">
+      <main className="mx-auto w-full max-w-[430px] flex-1 px-6 pb-10 pt-4">
         {phase === 'result' ? (
           <div key="result" className="app-fade">
-            <div className="rounded border border-[#E4E4E4] bg-white p-3">
-              <canvas
-                ref={canvasRef}
-                className="block w-full"
-                style={{ aspectRatio: `${paper.width} / ${paper.height}` }}
-              />
+            <div className="flex justify-center">
+              <div
+                className="border border-[#D4D4D4] bg-white p-2"
+                style={{
+                  width: activePaperId === 'strip2r' ? 148 : '100%',
+                  maxWidth: activePaperId === 'strip2r' ? 148 : 360,
+                }}
+              >
+                <canvas
+                  ref={canvasRef}
+                  className="block w-full"
+                  style={{ aspectRatio: `${paper.width} / ${paper.height}` }}
+                />
+              </div>
             </div>
 
-            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Filter</p>
-            {filterChips}
+            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Kertas</p>
+            <div className="mt-3 flex gap-2">
+              {PAPER_LIST.map((item) => {
+                const active = activePaperId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActivePaperId(item.id)}
+                    aria-pressed={active}
+                    className={`h-9 w-[72px] border text-[11px] font-semibold transition-colors ${
+                      active
+                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                        : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                );
+              })}
+            </div>
 
-            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Warna kertas</p>
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {[
-                ...BASE_COLORS.map((c) => ({ id: c.hex, hex: c.hex, label: undefined as string | undefined, preset: undefined })),
-                ...PRESET_OVERLAYS.map((p) => ({ id: p.id, hex: p.hex, label: p.label, preset: p })),
-              ].map((bg) => {
+            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Template</p>
+            <div className="mt-3 flex gap-2">
+              {swatches.map((bg) => {
                 const active = themeHex === bg.hex;
                 return (
                   <button
@@ -370,8 +390,8 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
                     onClick={() => setThemeHex(bg.hex)}
                     aria-pressed={active}
                     title={bg.preset?.name || bg.hex}
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded border transition-colors ${
-                      active ? 'border-[#0A0A0A] ring-1 ring-[#0A0A0A]' : 'border-[#E4E4E4] hover:border-[#0A0A0A]'
+                    className={`grid h-9 w-9 shrink-0 place-items-center border transition-colors ${
+                      active ? 'border-[#0A0A0A]' : 'border-[#E4E4E4] hover:border-[#0A0A0A]'
                     }`}
                     style={{
                       backgroundColor: bg.preset?.baseColor || bg.hex,
@@ -381,80 +401,130 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
                           : undefined,
                     }}
                   >
-                    {bg.label ? (
-                      <span
-                        className="text-[7.5px] font-bold uppercase leading-none tracking-wide"
-                        style={{ color: swatchTextColor(bg.preset?.baseColor || bg.hex) }}
-                      >
-                        {bg.label.slice(0, 4)}
-                      </span>
-                    ) : null}
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-5 flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Teks di bawah foto</p>
-              <label className="flex cursor-pointer select-none items-center gap-1.5 text-[11px] text-[#6F6F6F]">
-                <input
-                  type="checkbox"
-                  checked={showFooterDate}
-                  onChange={(e) => setShowFooterDate(e.target.checked)}
-                  className="h-3 w-3 accent-[#0A0A0A]"
-                />
-                Tanggal
-              </label>
-            </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={footerName}
-                onChange={(e) => setFooterName(e.target.value.slice(0, 28))}
-                placeholder="Nama"
-                aria-label="Nama pada foto"
-                className="h-10 rounded border border-[#E4E4E4] px-3 text-[12.5px] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
-              />
-              <input
-                type="date"
-                value={footerDate}
-                disabled={!showFooterDate}
-                onChange={(e) => setFooterDate(e.target.value)}
-                aria-label="Tanggal pada foto"
-                className="h-10 rounded border border-[#E4E4E4] px-3 text-[12.5px] focus:border-[#0A0A0A] focus:outline-none disabled:opacity-40"
-              />
+            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Foto</p>
+            <div className="mt-3 flex gap-2">
+              {Array.from({ length: frames }).map((_, i) => {
+                const active = activePhoto === i;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActivePhoto(i)}
+                    aria-pressed={active}
+                    aria-label={`Pilih foto ${i + 1}`}
+                    className={`relative h-10 w-14 shrink-0 overflow-hidden border bg-[#F4F4F4] ${
+                      active ? 'border-[#0A0A0A]' : 'border-[#E4E4E4]'
+                    }`}
+                  >
+                    {photos[i] ? (
+                      <img
+                        src={photos[i]}
+                        alt={`Foto ${i + 1}`}
+                        className="h-full w-full object-cover"
+                        style={{ filter: getFilterCSS(photoFilters[i] || 'normal') }}
+                      />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-[11px] font-semibold text-[#A0A0A0]">
+                        {i + 1}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="mt-6 flex gap-2">
-              <button
-                onClick={downloadPhoto}
-                className="flex h-12 flex-[2] items-center justify-center gap-2 rounded bg-[#0A0A0A] text-[14px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98]"
-              >
-                <Download className="h-4 w-4" />
-                Unduh
-              </button>
-              <button
-                onClick={retake}
-                className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded border border-[#0A0A0A] text-[13px] font-semibold transition-colors hover:bg-[#0A0A0A] hover:text-white"
-              >
-                <RefreshCcw className="h-3.5 w-3.5" />
-                Ulang
-              </button>
+            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">
+              Filter · Foto {activePhoto + 1}
+            </p>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {filterOptions.map((f) => {
+                const active = (photoFilters[activePhoto] || 'normal') === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => setFilterForPhoto(f.id)}
+                    aria-pressed={active}
+                    className={`h-[38px] w-[76px] shrink-0 border text-[11px] font-semibold transition-colors ${
+                      active
+                        ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                        : 'border-[#E4E4E4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                    }`}
+                  >
+                    {f.name}
+                  </button>
+                );
+              })}
             </div>
+
+            <details className="mt-5 border-t border-[#E4E4E4]">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F] marker:hidden hover:text-[#0A0A0A]">
+                Teks bawah
+                <span className="text-[16px]" aria-hidden="true">+</span>
+              </summary>
+              <div className="grid grid-cols-2 gap-2 pb-1">
+                <input
+                  type="text"
+                  value={footerName}
+                  onChange={(e) => setFooterName(e.target.value.slice(0, 28))}
+                  placeholder="Nama"
+                  aria-label="Nama pada foto"
+                  className="h-10 border border-[#E4E4E4] px-3 text-[12.5px] placeholder:text-[#A0A0A0] focus:border-[#0A0A0A] focus:outline-none"
+                />
+                <input
+                  type="date"
+                  value={footerDate}
+                  disabled={!showFooterDate}
+                  onChange={(e) => setFooterDate(e.target.value)}
+                  aria-label="Tanggal pada foto"
+                  className="h-10 border border-[#E4E4E4] px-3 text-[12.5px] focus:border-[#0A0A0A] focus:outline-none disabled:opacity-40"
+                />
+                <label className="col-span-2 flex cursor-pointer select-none items-center gap-1.5 text-[11px] text-[#6F6F6F]">
+                  <input
+                    type="checkbox"
+                    checked={showFooterDate}
+                    onChange={(e) => setShowFooterDate(e.target.checked)}
+                    className="h-3 w-3 accent-[#0A0A0A]"
+                  />
+                  Tampilkan tanggal
+                </label>
+              </div>
+            </details>
+
+            <button
+              onClick={downloadPhoto}
+              className="mt-5 flex h-14 w-full items-center justify-center gap-2 bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[background-color] duration-150 hover:bg-[#1A1A1A]"
+            >
+              <Download className="h-4 w-4" />
+              Unduh {PAPER_LIST.find((p) => p.id === activePaperId)?.name}
+            </button>
+
+            <button
+              onClick={retake}
+              className="mt-4 flex w-full items-center justify-center gap-1.5 text-[12px] text-[#6F6F6F] transition-colors hover:text-[#0A0A0A]"
+            >
+              <RefreshCcw className="h-3.5 w-3.5" />
+              Foto ulang
+            </button>
 
             {supportVisible && (
               <div className="mt-6">
                 <SupportCard />
               </div>
             )}
-
-            <p className="mt-5 text-[11px] text-[#6F6F6F]">Diproses di perangkat ini</p>
           </div>
         ) : (
           <div key="camera">
-            <div className="relative overflow-hidden rounded bg-[#0A0A0A]" style={{ aspectRatio: '4 / 3' }}>
+            <div
+              className="relative overflow-hidden bg-[#0A0A0A]"
+              style={{ aspectRatio: '4 / 3' }}
+            >
               {cameraError ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0A0A0A] px-8 text-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-8 text-center">
                   <p className="text-[14px] font-semibold text-white">Kamera tidak tersedia</p>
                   <p className="text-[12px] leading-relaxed text-[#A0A0A0]">{cameraError}</p>
                 </div>
@@ -473,18 +543,26 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
                     setCameraError(typeof err === 'string' ? err : err.message || 'Error kamera');
                   }}
                   className="h-full w-full object-cover"
-                  style={{ filter: getFilterCSS(filterId) }}
                 />
               )}
 
               {!cameraReady && !cameraError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0A0A0A] px-8 text-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-8 text-center">
                   <p className="text-[14px] font-semibold text-white">Izinkan akses kamera</p>
                   <p className="text-[12px] leading-relaxed text-[#A0A0A0]">
                     Pilih “Izinkan” pada dialog browser untuk mulai.
                   </p>
                 </div>
               )}
+
+              <span className="pointer-events-none absolute left-4 top-4 h-px w-[18px] bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute left-4 top-4 h-[18px] w-px bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute right-4 top-4 h-px w-[18px] bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute right-4 top-4 h-[18px] w-px bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-4 left-4 h-px w-[18px] bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-4 left-4 h-[18px] w-px bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-4 right-4 h-px w-[18px] bg-[#5A5A5A]" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-4 right-4 h-[18px] w-px bg-[#5A5A5A]" aria-hidden="true" />
 
               {countdown !== null && countdown > 0 && (
                 <div className="absolute inset-0 grid place-items-center bg-black/30">
@@ -497,11 +575,11 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
               {countdown === 0 && <div className="absolute inset-0 bg-white" />}
 
               {isShooting && (
-                <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+                <div className="absolute bottom-4 left-4 flex items-center gap-1.5">
                   {Array.from({ length: frames }).map((_, i) => (
                     <span
                       key={i}
-                      className={`h-[3px] w-6 ${i < photos.length ? 'bg-white' : 'bg-white/25'}`}
+                      className={`h-[3px] w-6 ${i < photos.length ? 'bg-white' : 'bg-[#3A3A3A]'}`}
                       aria-hidden="true"
                     />
                   ))}
@@ -509,12 +587,14 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
               )}
             </div>
 
-            <div
-              className="mt-3 grid gap-1.5"
-              style={{ gridTemplateColumns: `repeat(${paper.columns}, minmax(0, 1fr))` }}
-            >
+            <div className="mt-4 flex gap-2">
               {Array.from({ length: frames }).map((_, i) => (
-                <div key={i} className="relative aspect-[4/3] flex-1 overflow-hidden rounded border border-[#E4E4E4] bg-[#F4F4F4]">
+                <div
+                  key={i}
+                  className={`relative h-9 w-12 shrink-0 overflow-hidden border ${
+                    photos[i] ? 'border-[#0A0A0A]' : 'border-[#E4E4E4]'
+                  } bg-[#F4F4F4]`}
+                >
                   {photos[i] ? (
                     <img src={photos[i]} alt={`Take ${i + 1}`} className="h-full w-full object-cover" />
                   ) : (
@@ -526,18 +606,20 @@ export default function SoloStudio({ paperId, userName, onExit }: SoloStudioProp
               ))}
             </div>
 
-            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6F6F]">Filter</p>
-            {filterChips}
-
             <button
               onClick={startShoot}
               disabled={!cameraReady || Boolean(cameraError) || isShooting}
-              className="mt-7 h-14 w-full rounded bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-[#1A1A1A] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-4 flex h-14 w-full items-center justify-center gap-2 bg-[#0A0A0A] text-[15px] font-semibold text-white transition-[background-color] duration-150 hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-40"
             >
+              <svg viewBox="0 0 10 12" className="h-3 w-2.5 fill-white" aria-hidden="true">
+                <path d="M0 0l10 6-10 6z" />
+              </svg>
               {isShooting ? `Take ${Math.min(photos.length + 1, frames)} dari ${frames}` : `Mulai · ${frames} take`}
             </button>
 
-            <p className="mt-3 text-center text-[11px] text-[#6F6F6F]">Hitung mundur 3 detik per take</p>
+            <p className="mt-4 text-[11px] text-[#6F6F6F]">
+              {userName} · {PAPER_LIST.find((p) => p.id === activePaperId)?.label} · {frames} foto
+            </p>
           </div>
         )}
       </main>
